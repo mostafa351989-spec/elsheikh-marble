@@ -295,6 +295,140 @@
       .tab-pane { display: none !important; }
       #tab-calc { display: block !important; }
     }
+  
+    /* === HOME PREMIUM 2026 REDESIGN === */
+    @keyframes kenburns {
+      0% { transform: scale(1) translate3d(0,0,0); }
+      50% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+      100% { transform: scale(1) translate3d(0,0,0); }
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212,175,55,.45); }
+      50% { box-shadow: 0 0 0 10px rgba(212,175,55,0); }
+    }
+    .p-hero {
+      position: relative; border-radius: 26px; overflow: hidden;
+      min-height: 350px; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 22px 18px 20px; margin-bottom: 14px;
+      border: 1px solid rgba(212,175,55,.55);
+      box-shadow: 0 24px 50px rgba(11,19,24,.34);
+    }
+    .p-hero-bg {
+      position: absolute; inset: -6%;
+      background: #0b1318 url('images/stone_africa_2.jpg') center/cover no-repeat;
+      animation: kenburns 18s ease-in-out infinite;
+      z-index: 0;
+    }
+    .p-hero-shade {
+      position: absolute; inset: 0; z-index: 1;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(212,175,55,.28), transparent 45%),
+        linear-gradient(180deg, rgba(11,19,24,.18) 0%, rgba(11,19,24,.68) 52%, rgba(11,19,24,.97) 100%);
+    }
+    .p-hero-body { position: relative; z-index: 2; }
+    .p-live-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e; margin-left: 5px; box-shadow: 0 0 8px #22c55e;
+    }
+    .p-hero h2 {
+      font-size: 23px; font-weight: 900; color: #fff; line-height: 1.3; margin-bottom: 8px;
+      text-shadow: 0 4px 16px rgba(0,0,0,.45);
+    }
+    .p-hero p { font-size: 13px; color: #e2e8f0; line-height: 1.7; margin-bottom: 14px; }
+    .p-dock {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .p-dock-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px 6px; text-align: center; cursor: pointer;
+      box-shadow: var(--shadow); transition: transform .16s, border-color .16s;
+      color: var(--ink); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .p-dock-btn:active { transform: scale(.94); border-color: var(--gold); }
+    .p-dock-ic {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(212,175,55,.22), rgba(212,175,55,.06));
+      border: 1px solid rgba(212,175,55,.4);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .p-dock-btn span { font-size: 10.5px; font-weight: 800; }
+    .p-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .p-stat {
+      background: linear-gradient(160deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border); border-radius: 18px; padding: 13px 6px; text-align: center;
+      box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .p-stat::before {
+      content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .p-stat strong { display: block; font-size: 18px; font-weight: 900; color: var(--gold-dark); }
+    body.dark .p-stat strong { color: var(--gold-soft); }
+    .p-stat span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+    /* Interactive Service Explorer */
+    .p-svc-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .p-svc-tabs::-webkit-scrollbar { display: none; }
+    .p-svc-tab {
+      flex-shrink: 0; background: var(--surface-2); color: var(--ink);
+      border: 1px solid var(--border); padding: 8px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; cursor: pointer; transition: .18s;
+    }
+    .p-svc-tab.active {
+      background: linear-gradient(135deg, #0b1318, #1d313d); color: var(--gold-soft);
+      border-color: var(--gold); box-shadow: 0 6px 14px rgba(11,19,24,.22);
+    }
+    .p-svc-stage {
+      position: relative; border-radius: 22px; overflow: hidden;
+      min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px; border: 1px solid rgba(212,175,55,.4);
+      box-shadow: var(--shadow); background: #0b1318;
+    }
+    .p-svc-stage img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: .72; transition: transform .4s, opacity .3s;
+    }
+    .p-svc-stage::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(11,19,24,.15) 0%, rgba(11,19,24,.94) 100%);
+    }
+    .p-svc-info { position: relative; z-index: 2; color: #fff; }
+    .p-svc-info .tag { font-size: 10.5px; color: var(--gold-soft); font-weight: 800; }
+    .p-svc-info h4 { font-size: 17px; font-weight: 900; margin: 3px 0 4px; }
+    .p-svc-info p { font-size: 12px; color: #e2e8f0; line-height: 1.6; margin-bottom: 10px; }
+
+    /* Interactive Material Chips */
+    .p-mat-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .p-mat-strip::-webkit-scrollbar { display: none; }
+    .p-mat-pill {
+      flex: 0 0 132px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; cursor: pointer; box-shadow: var(--shadow);
+      transition: transform .16s;
+    }
+    .p-mat-pill:active { transform: scale(.95); }
+    .p-mat-pill .tex { height: 52px; width: 100%; }
+    .p-mat-pill .meta { padding: 8px; }
+    .p-mat-pill strong { display: block; font-size: 11.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-mat-pill span { font-size: 10.5px; color: var(--gold-dark); font-weight: 800; }
+    body.dark .p-mat-pill span { color: var(--gold-soft); }
+
+    /* Executive Card */
+    .p-exec {
+      background: linear-gradient(145deg, #0b1318, #192b36);
+      color: #fff; border-radius: 22px; padding: 16px;
+      border: 1px solid rgba(212,175,55,.45); display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 16px 34px rgba(11,19,24,.22); margin-bottom: 14px;
+    }
+    .p-exec-av {
+      width: 64px; height: 64px; border-radius: 18px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid var(--gold); animation: pulseGold 3s infinite;
+    }
+    .p-exec-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .p-exec h4 { font-size: 14.5px; font-weight: 900; color: var(--gold-soft); margin-bottom: 2px; }
+    .p-exec p { font-size: 11.5px; color: #cbd5e1; line-height: 1.5; }
+
   </style>
 </head>
 <body>
@@ -315,14 +449,16 @@
 <main>
   <!-- الرئيسية -->
   <section id="tab-home" class="tab-pane active">
-    <div class="hero">
-      <div class="hero-inner">
+    <div class="p-hero">
+      <div class="p-hero-bg"></div>
+      <div class="p-hero-shade"></div>
+      <div class="p-hero-body">
         <div class="pill-row">
           <span class="pill">StoneAfrica 2026</span>
-          <span class="pill" id="syncBadge">متصل أونلاين ✓</span>
+          <span class="pill"><span class="p-live-dot"></span><span id="syncBadge">متصل أونلاين</span></span>
         </div>
         <h2 id="heroName">مؤسسة أولاد الشيخ للتشطيبات والمقاولات العامة</h2>
-        <p id="heroDesc">تصميم وتنفيذ وتركيب جميع أنواع الرخام والجرانيت وأعمال المقاولات والإنترلوك واللاندسكيب بأعلى دقة وإتقان.</p>
+        <p id="heroDesc">هندسة الفخامة في الرخام والجرانيت واللاندسكيب والإنترلوك — تصميم وتنفيذ وتسليم مفتاح بمعايير المعارض الدولية في جميع محافظات مصر.</p>
         <div class="grid-2">
           <a id="btnCall" href="tel:01003510629" class="btn btn-gold">اتصال مباشر</a>
           <a id="btnWa" href="https://wa.me/201003510629" target="_blank" class="btn btn-wa">تواصل واتساب</a>
@@ -330,10 +466,48 @@
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat"><strong>StoneAfrica</strong><span>معارض دولية</span></div>
-      <div class="stat"><strong>مصر كلها</strong><span>نطاق التنفيذ</span></div>
-      <div class="stat"><strong>تسليم مفتاح</strong><span>جودة وضمان</span></div>
+    <div class="p-dock">
+      <button class="p-dock-btn" onclick="switchTab('calc', document.querySelectorAll('nav.bottom button')[2])">
+        <div class="p-dock-ic">🧮</div><span>احسب سعرك</span>
+      </button>
+      <button class="p-dock-btn" onclick="switchTab('calc', document.querySelectorAll('nav.bottom button')[2]); setTimeout(()=>saveQuoteRequest(), 250)">
+        <div class="p-dock-ic">📅</div><span>حجز معاينة</span>
+      </button>
+      <button class="p-dock-btn" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">
+        <div class="p-dock-ic">🏛️</div><span>المعرض</span>
+      </button>
+      <a class="p-dock-btn" href="tel:01003510629">
+        <div class="p-dock-ic">📞</div><span>اتصال سريع</span>
+      </a>
+    </div>
+
+    <div class="p-stats">
+      <div class="p-stat"><strong data-count="27">0</strong><span>محافظة تغطية</span></div>
+      <div class="p-stat"><strong data-count="8">0</strong><span>مشاريع موثّقة</span></div>
+      <div class="p-stat"><strong data-count="100">0</strong><span>% جودة وتسليم</span></div>
+    </div>
+
+    <div class="sec-head">
+      <h3>مستكشف التخصصات التفاعلي</h3>
+      <span class="sub">اختر التخصص باللمس</span>
+    </div>
+    <div class="p-svc-tabs" id="svcTabs">
+      <button class="p-svc-tab active" onclick="selectSvc(0, this)">StoneAfrica 2026</button>
+      <button class="p-svc-tab" onclick="selectSvc(1, this)">لاندسكيب وإنترلوك</button>
+      <button class="p-svc-tab" onclick="selectSvc(2, this)">رخام وجرانيت</button>
+      <button class="p-svc-tab" onclick="selectSvc(3, this)">مقاولات وتشطيبات</button>
+    </div>
+    <div class="p-svc-stage" id="svcStage" style="margin-bottom:14px;">
+      <img id="svcImg" src="images/stone_africa_2.jpg" alt="" />
+      <div class="p-svc-info">
+        <span class="tag" id="svcTag">مشاركات ومعارض دولية</span>
+        <h4 id="svcTitle">تغطية وحضور StoneAfrica 2026</h4>
+        <p id="svcDesc">متابعة أحدث خامات الرخام والجرانيت العالمية وتقنيات القص والتشطيب لتقديم أفضل جودة لعملائنا.</p>
+        <div class="grid-2">
+          <button class="btn btn-gold btn-sm" onclick="jumpToCalcBySvc()">احسب تكلفة التخصص</button>
+          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">عرض صور القسم</button>
+        </div>
+      </div>
     </div>
 
     <div class="sec-head">
@@ -342,24 +516,21 @@
     </div>
     <div id="featuredSlider" class="h-scroll"></div>
 
+    <div class="sec-head">
+      <h3>خاماتنا الجاهزة للحساب الفوري</h3>
+      <span class="sub">اضغط للانتقال للحاسبة</span>
+    </div>
+    <div id="homeMatStrip" class="p-mat-strip"></div>
+
     <div class="sec-head"><h3>العروض والإعلانات</h3></div>
     <div id="homeAds" style="margin-bottom:14px;"></div>
 
-    <div class="sec-head"><h3>تخصصاتنا</h3></div>
-    <div class="grid-2" style="margin-bottom:14px;">
-      <div class="svc-card"><strong>مطابخ وسلالم</strong><span>رخام وجرانيت مصري ومستورد</span></div>
-      <div class="svc-card"><strong>مداخل وحمامات</strong><span>تشطيبات فاخرة ومودرن</span></div>
-      <div class="svc-card"><strong>لاندسكيب وإنترلوك</strong><span>ممرات وحدائق وبردورات</span></div>
-      <div class="svc-card"><strong>مقاولات عامة</strong><span>إشراف وتنفيذ متكامل</span></div>
-    </div>
-
-    <div class="card">
-      <h3 style="font-size:15px; margin-bottom:6px;">إدارة المؤسسة والتواصل</h3>
-      <p class="sub" style="color:var(--ink); font-size:13px;">
-        <strong>الإدارة:</strong> <span id="infoOwner">المعلم عبدالمنعم عبدالوهاب الشيخ</span><br />
-        <strong>الهاتف:</strong> <span id="infoPhone">01003510629</span><br />
-        <strong>نطاق العمل:</strong> <span id="infoAddress">جميع محافظات مصر</span>
-      </p>
+    <div class="p-exec">
+      <div class="p-exec-av"><img id="execAv" src="images/avatar.jpg" alt="المعلم عبدالمنعم" /></div>
+      <div>
+        <h4 id="infoOwner">المعلم عبدالمنعم عبدالوهاب الشيخ</h4>
+        <p>إدارة تنفيذية مباشرة • الهاتف: <strong id="infoPhone" style="color:#fff;">01003510629</strong><br/>نطاق العمل: <span id="infoAddress">جميع محافظات مصر</span></p>
+      </div>
     </div>
   </section>
 
@@ -762,6 +933,68 @@
     `).join("");
   }
 
+
+  const SVC_DATA = [
+    { tag: "معارض دولية", title: "تغطية وحضور StoneAfrica 2026", desc: "أحدث خامات الرخام والجرانيت العالمية وتقنيات القص والتشطيب لتقديم مستوى غير مسبوق.", img: "images/stone_africa_2.jpg", matIdx: 0 },
+    { tag: "لاندسكيب وممرات", title: "تصميم وتنفيذ الإنترلوك واللاندسكيب", desc: "مخططات هندسية دقيقة للممرات والأحواض والبردورات والحدائق بتسليم مفتاح.", img: "images/interlock_design.jpg", matIdx: 6 },
+    { tag: "مطابخ وسلالم", title: "توريد وتركيب الرخام والجرانيت", desc: "مطابخ، سلالم، مداخل وحمامات بخامات جلالة، تريستا، أسود أسواني، جندولا وأحمر فرس.", img: "images/work1.jpg", matIdx: 0 },
+    { tag: "تسليم مفتاح", title: "أعمال المقاولات والتشطيبات العامة", desc: "إشراف وتنفيذ متكامل للمشروعات السكنية والتجارية بأعلى دقة والتزام بالمواعيد.", img: "images/work2.jpg", matIdx: 3 }
+  ];
+  let currentSvcIdx = 0;
+
+  function selectSvc(idx, btn) {
+    currentSvcIdx = idx;
+    const d = SVC_DATA[idx] || SVC_DATA[0];
+    document.querySelectorAll("#svcTabs .p-svc-tab").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("svcImg").src = d.img;
+    document.getElementById("svcTag").textContent = d.tag;
+    document.getElementById("svcTitle").textContent = d.title;
+    document.getElementById("svcDesc").textContent = d.desc;
+  }
+
+  function jumpToCalcBySvc() {
+    const d = SVC_DATA[currentSvcIdx] || SVC_DATA[0];
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[d.matIdx]) sel.value = String(d.matIdx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+  }
+
+  function pickMaterialForCalc(idx) {
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[idx]) sel.value = String(idx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+    toast("تم اختيار الخامة في الحاسبة الذكية");
+  }
+
+  function renderHomeInteractive() {
+    const ex = document.getElementById("execAv");
+    if (ex) ex.src = state.avatar || "images/avatar.jpg";
+    const strip = document.getElementById("homeMatStrip");
+    if (strip) {
+      strip.innerHTML = (state.materials || []).map((m, i) => `
+        <div class="p-mat-pill" onclick="pickMaterialForCalc(${i})">
+          <div class="tex" style="background:${m.tex || '#d4c3aa'}"></div>
+          <div class="meta"><strong>${m.name}</strong><span>${Number(m.price).toLocaleString("ar-EG")} ج / م</span></div>
+        </div>
+      `).join("");
+    }
+    document.querySelectorAll(".p-stat strong[data-count]").forEach(el => {
+      const target = Number(el.dataset.count) || 0;
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 24));
+      const iv = setInterval(() => {
+        cur += step;
+        if (cur >= target) { el.textContent = target === 27 ? "27" : (target === 100 ? "100" : "+" + target); clearInterval(iv); }
+        else el.textContent = cur;
+      }, 30);
+    });
+  }
+
+  const __origRender = render;
+  render = function(){ __origRender(); renderHomeInteractive(); };
   render();
       }
     } catch {}
@@ -880,6 +1113,68 @@
     `).join("");
   }
 
+
+  const SVC_DATA = [
+    { tag: "معارض دولية", title: "تغطية وحضور StoneAfrica 2026", desc: "أحدث خامات الرخام والجرانيت العالمية وتقنيات القص والتشطيب لتقديم مستوى غير مسبوق.", img: "images/stone_africa_2.jpg", matIdx: 0 },
+    { tag: "لاندسكيب وممرات", title: "تصميم وتنفيذ الإنترلوك واللاندسكيب", desc: "مخططات هندسية دقيقة للممرات والأحواض والبردورات والحدائق بتسليم مفتاح.", img: "images/interlock_design.jpg", matIdx: 6 },
+    { tag: "مطابخ وسلالم", title: "توريد وتركيب الرخام والجرانيت", desc: "مطابخ، سلالم، مداخل وحمامات بخامات جلالة، تريستا، أسود أسواني، جندولا وأحمر فرس.", img: "images/work1.jpg", matIdx: 0 },
+    { tag: "تسليم مفتاح", title: "أعمال المقاولات والتشطيبات العامة", desc: "إشراف وتنفيذ متكامل للمشروعات السكنية والتجارية بأعلى دقة والتزام بالمواعيد.", img: "images/work2.jpg", matIdx: 3 }
+  ];
+  let currentSvcIdx = 0;
+
+  function selectSvc(idx, btn) {
+    currentSvcIdx = idx;
+    const d = SVC_DATA[idx] || SVC_DATA[0];
+    document.querySelectorAll("#svcTabs .p-svc-tab").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("svcImg").src = d.img;
+    document.getElementById("svcTag").textContent = d.tag;
+    document.getElementById("svcTitle").textContent = d.title;
+    document.getElementById("svcDesc").textContent = d.desc;
+  }
+
+  function jumpToCalcBySvc() {
+    const d = SVC_DATA[currentSvcIdx] || SVC_DATA[0];
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[d.matIdx]) sel.value = String(d.matIdx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+  }
+
+  function pickMaterialForCalc(idx) {
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[idx]) sel.value = String(idx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+    toast("تم اختيار الخامة في الحاسبة الذكية");
+  }
+
+  function renderHomeInteractive() {
+    const ex = document.getElementById("execAv");
+    if (ex) ex.src = state.avatar || "images/avatar.jpg";
+    const strip = document.getElementById("homeMatStrip");
+    if (strip) {
+      strip.innerHTML = (state.materials || []).map((m, i) => `
+        <div class="p-mat-pill" onclick="pickMaterialForCalc(${i})">
+          <div class="tex" style="background:${m.tex || '#d4c3aa'}"></div>
+          <div class="meta"><strong>${m.name}</strong><span>${Number(m.price).toLocaleString("ar-EG")} ج / م</span></div>
+        </div>
+      `).join("");
+    }
+    document.querySelectorAll(".p-stat strong[data-count]").forEach(el => {
+      const target = Number(el.dataset.count) || 0;
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 24));
+      const iv = setInterval(() => {
+        cur += step;
+        if (cur >= target) { el.textContent = target === 27 ? "27" : (target === 100 ? "100" : "+" + target); clearInterval(iv); }
+        else el.textContent = cur;
+      }, 30);
+    });
+  }
+
+  const __origRender = render;
+  render = function(){ __origRender(); renderHomeInteractive(); };
   render();
   loadRemote();
 </script>
