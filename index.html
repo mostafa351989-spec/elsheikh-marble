@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>مؤسسة أولاد الشيخ | رخام وجرانيت وتشطيبات</title>
   <meta name="theme-color" content="#0b1318" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="images/avatar.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -408,6 +410,10 @@
         <button class="btn btn-wa" onclick="sendQuoteWa()">إرسال عرض السعر واتساب</button>
         <button class="btn btn-outline" onclick="window.print()">طباعة PDF</button>
       </div>
+      <button class="btn btn-gold btn-full no-print" style="margin-top:8px;" onclick="saveQuoteRequest()">حجز معاينة وحفظ عرض السعر برقم مرجعي</button>
+      <div id="quoteResult" class="sub" style="text-align:center;margin-top:8px;font-weight:800;color:var(--gold-dark);"></div>
+      <div style="display:none;">
+      </div>
     </div>
   </section>
 
@@ -473,6 +479,15 @@
         </div>
         <div id="adminMats"></div>
         <button class="btn btn-gold btn-full" style="margin-top:8px;" onclick="saveSettings()">حفظ الأسعار</button>
+      </div>
+
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3>طلبات المعاينة وعروض الأسعار (CRM)</h3>
+          <button class="btn btn-outline btn-sm" onclick="loadLeads()">تحديث</button>
+        </div>
+        <div id="adminLeads"><p class="sub">اضغط تحديث لعرض الطلبات المسجلة.</p></div>
       </div>
 
       <div class="card">
@@ -677,7 +692,77 @@
       if (!error && data?.data?.portfolio?.length) {
         state = { ...structuredClone(DEFAULT_STATE), ...data.data };
         localStorage.setItem("elsheikh_v4", JSON.stringify(state));
-        render();
+      
+  async function saveQuoteRequest() {
+    const cname = prompt("اكتب اسمك الكريم لحجز المعاينة:");
+    if (!cname) return;
+    const cphone = prompt("اكتب رقم هاتفك أو واتساب للتواصل:");
+    if (!cphone) return;
+    const ref = "ES-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+    const totalTxt = document.getElementById("cTotal").textContent;
+    const mat = (state.materials || [])[Number(document.getElementById("cMat").value) || 0] || { name: "خامة" };
+    const area = document.getElementById("cMode").value === "area"
+      ? (+document.getElementById("cArea").value || 0)
+      : ((+document.getElementById("cLen").value || 0) * (+document.getElementById("cWid").value || 0));
+    const totalNum = Number(totalTxt.replace(/[^0-9]/g, "")) || 0;
+    const lead = {
+      ref_code: ref,
+      customer_name: cname.trim(),
+      customer_phone: cphone.trim(),
+      material_name: mat.name,
+      area_m2: area,
+      waste_pct: +document.getElementById("cWaste").value || 0,
+      extra_cost: +document.getElementById("cExtra").value || 0,
+      discount_pct: +document.getElementById("cDisc").value || 0,
+      total_price: totalNum,
+      status: "جديد",
+      created_at: new Date().toISOString()
+    };
+    try {
+      const { error } = await sb.from("quotes_leads").insert(lead);
+      if (error) throw error;
+    } catch {
+      state.leads = state.leads || [];
+      state.leads.unshift(lead);
+      try { await syncSave(); } catch {}
+    }
+    const qr = document.getElementById("quoteResult");
+    if (qr) qr.textContent = "تم تسجيل طلبك بنجاح! رقم المتابعة: " + ref;
+    toast("تم حفظ الطلب برقم: " + ref);
+  }
+
+  async function loadLeads() {
+    const box = document.getElementById("adminLeads");
+    if (!box) return;
+    box.innerHTML = '<p class="sub">جاري التحميل...</p>';
+    let rows = [];
+    try {
+      const { data, error } = await sb.from("quotes_leads").select("*").order("created_at", { ascending: false }).limit(30);
+      if (!error && data) rows = data;
+      else rows = state.leads || [];
+    } catch {
+      rows = state.leads || [];
+    }
+    if (!rows.length) {
+      box.innerHTML = '<p class="sub">لا توجد طلبات معاينة حتى الآن.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(r => `
+      <div class="ad-banner" style="flex-direction:column; align-items:stretch; gap:4px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${r.customer_name} (${r.ref_code})</strong>
+          <span>${r.status || "جديد"}</span>
+        </div>
+        <div class="sub">${r.material_name} | ${r.area_m2} م² | الإجمالي: ${Number(r.total_price || 0).toLocaleString("ar-EG")} ج</div>
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <a class="btn btn-wa btn-sm" href="https://wa.me/${normWa(r.customer_phone)}" target="_blank">واتساب العميل</a>
+          <a class="btn btn-outline btn-sm" href="tel:${r.customer_phone}">اتصال</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  render();
       }
     } catch {}
   }
@@ -723,6 +808,77 @@
   function exportBackup() { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "elsheikh-backup.json"; a.click(); }
   function importBackup(inp) { const r = new FileReader(); r.onload = () => { try { state = JSON.parse(r.result); render(); syncSave(); toast("تم الاستيراد"); } catch { toast("ملف غير صالح"); } }; if (inp.files[0]) r.readAsText(inp.files[0]); }
   function resetDefaults() { if (confirm("إعادة ضبط؟")) { state = structuredClone(DEFAULT_STATE); render(); syncSave(); } }
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+  async function saveQuoteRequest() {
+    const cname = prompt("اكتب اسمك الكريم لحجز المعاينة:");
+    if (!cname) return;
+    const cphone = prompt("اكتب رقم هاتفك أو واتساب للتواصل:");
+    if (!cphone) return;
+    const ref = "ES-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+    const totalTxt = document.getElementById("cTotal").textContent;
+    const mat = (state.materials || [])[Number(document.getElementById("cMat").value) || 0] || { name: "خامة" };
+    const area = document.getElementById("cMode").value === "area"
+      ? (+document.getElementById("cArea").value || 0)
+      : ((+document.getElementById("cLen").value || 0) * (+document.getElementById("cWid").value || 0));
+    const totalNum = Number(totalTxt.replace(/[^0-9]/g, "")) || 0;
+    const lead = {
+      ref_code: ref,
+      customer_name: cname.trim(),
+      customer_phone: cphone.trim(),
+      material_name: mat.name,
+      area_m2: area,
+      waste_pct: +document.getElementById("cWaste").value || 0,
+      extra_cost: +document.getElementById("cExtra").value || 0,
+      discount_pct: +document.getElementById("cDisc").value || 0,
+      total_price: totalNum,
+      status: "جديد",
+      created_at: new Date().toISOString()
+    };
+    try {
+      const { error } = await sb.from("quotes_leads").insert(lead);
+      if (error) throw error;
+    } catch {
+      state.leads = state.leads || [];
+      state.leads.unshift(lead);
+      try { await syncSave(); } catch {}
+    }
+    const qr = document.getElementById("quoteResult");
+    if (qr) qr.textContent = "تم تسجيل طلبك بنجاح! رقم المتابعة: " + ref;
+    toast("تم حفظ الطلب برقم: " + ref);
+  }
+
+  async function loadLeads() {
+    const box = document.getElementById("adminLeads");
+    if (!box) return;
+    box.innerHTML = '<p class="sub">جاري التحميل...</p>';
+    let rows = [];
+    try {
+      const { data, error } = await sb.from("quotes_leads").select("*").order("created_at", { ascending: false }).limit(30);
+      if (!error && data) rows = data;
+      else rows = state.leads || [];
+    } catch {
+      rows = state.leads || [];
+    }
+    if (!rows.length) {
+      box.innerHTML = '<p class="sub">لا توجد طلبات معاينة حتى الآن.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(r => `
+      <div class="ad-banner" style="flex-direction:column; align-items:stretch; gap:4px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${r.customer_name} (${r.ref_code})</strong>
+          <span>${r.status || "جديد"}</span>
+        </div>
+        <div class="sub">${r.material_name} | ${r.area_m2} م² | الإجمالي: ${Number(r.total_price || 0).toLocaleString("ar-EG")} ج</div>
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <a class="btn btn-wa btn-sm" href="https://wa.me/${normWa(r.customer_phone)}" target="_blank">واتساب العميل</a>
+          <a class="btn btn-outline btn-sm" href="tel:${r.customer_phone}">اتصال</a>
+        </div>
+      </div>
+    `).join("");
+  }
 
   render();
   loadRemote();
