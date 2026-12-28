@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>أولاد الشيخ للمقاولات والرخام</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="أولاد الشيخ للمقاولات والرخام والجرانيت - تصميم وتوريد وتركيب ولاندسكيب وتشطيبات متكاملة" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #243247;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #d4af37;
+      --gold-2: #f1c40f;
+      --border: rgba(255, 255, 255, 0.08);
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #8c6d1f);
+      display: grid; place-items: center; font-weight: 800; color: #0f172a; font-size: 18px;
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; color: var(--gold-2); }
+    .brand p { font-size: 11px; color: var(--muted); }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+    .status-dot.online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    main { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .tab-pane { display: none; animation: fade .2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
+    .hero h2 { font-size: 20px; color: var(--gold-2); margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: #cbd5e1; line-height: 1.7; margin-bottom: 14px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; text-decoration: none; transition: .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #b89122); color: #0f172a; }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-danger { background: rgba(239, 68, 68, .18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, .4); }
+    .btn-full { width: 100%; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 15px; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 16px; color: var(--gold-2); margin-bottom: 10px; }
+    .services { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .svc { background: var(--card-2); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
+    .svc strong { display: block; font-size: 14px; margin-bottom: 4px; color: #fff; }
+    .svc span { font-size: 12px; color: var(--muted); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: #0f172a; color: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
+    .result-box {
+      background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 14px; padding: 14px; text-align: center; margin-top: 12px;
+    }
+    .result-box .price { font-size: 26px; font-weight: 800; color: var(--gold-2); margin: 4px 0; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .g-item {
+      background: var(--card-2); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .g-item img { width: 100%; height: 150px; object-fit: cover; display: block; background: #0f172a; }
+    .g-item .g-body { padding: 8px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .g-item .g-title { font-size: 12px; font-weight: 700; color: #fff; }
+    .g-item .g-cat { font-size: 11px; color: var(--muted); }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 10px;
+    }
+    nav.bottom button {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px;
+    }
+    nav.bottom button.active { color: var(--gold-2); }
+    .toast {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid var(--gold); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 100;
+      display: none; box-shadow: 0 8px 24px rgba(0,0,0,.45);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">ش</div>
+    <div>
+      <h1 id="hdrName">أولاد الشيخ للمقاولات والرخام</h1>
+      <p id="hdrOwner">إدارة: المعلم عبد المنعم الشيخ</p>
+    </div>
+  </div>
+  <div id="syncDot" class="status-dot" title="حالة الاتصال بقاعدة البيانات"></div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main>
+  <!-- الرئيسية -->
+  <section id="tab-home" class="tab-pane active">
+    <div class="hero">
+      <h2 id="heroTitle">أولاد الشيخ للمقاولات والرخام والجرانيت</h2>
+      <p id="heroDesc">تصميم وتوريد وتركيب الرخام والجرانيت، أعمال المقاولات العامة، اللاندسكيب، والتشطيبات الفاخرة بدقة والتزام كامل بالمواعيد.</p>
+      <div class="actions">
+        <a id="btnCall" href="tel:01000000000" class="btn btn-gold">اتصال مباشر</a>
+        <a id="btnWa" href="https://wa.me/201000000000" target="_blank" class="btn btn-wa">واتساب</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>خدماتنا</h3>
+      <div class="services">
+        <div class="svc"><strong>رخام وجرانيت</strong><span>تصميم وتوريد وتركيب سلالم وأرضيات ومطابخ</span></div>
+        <div class="svc"><strong>مقاولات عامة</strong><span>إشراف وتنفيذ مشروعات سكنية وتجارية</span></div>
+        <div class="svc"><strong>لاندسكيب</strong><span>تنسيق حدائق وممرات وبردورات وأحواض</span></div>
+        <div class="svc"><strong>تشطيبات متكاملة</strong><span>تسليم مفتاح بأعلى جودة خامات</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>بيانات التواصل</h3>
+      <p style="font-size:14px; line-height:1.9;">
+        <strong>الهاتف:</strong> <span id="infoPhone">01000000000</span><br />
+        <strong>العنوان:</strong> <span id="infoAddress">مصر</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- المعرض -->
+  <section id="tab-portfolio" class="tab-pane">
+    <div class="card">
+      <h3>إضافة عمل جديد للمعرض</h3>
+      <div class="field">
+        <label>عنوان المشروع / الصورة</label>
+        <input id="pTitle" type="text" placeholder="مثال: سلم رخام جلالة فاخر" />
+      </div>
+      <div class="field">
+        <label>التصنيف</label>
+        <select id="pCat">
+          <option value="رخام وجرانيت">رخام وجرانيت</option>
+          <option value="مقاولات عامة">مقاولات عامة</option>
+          <option value="لاندسكيب">لاندسكيب</option>
+          <option value="تشطيبات">تشطيبات</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>اختر صورة من الموبايل</label>
+        <input id="pFile" type="file" accept="image/*" />
+      </div>
+      <button id="btnUpload" class="btn btn-gold btn-full" onclick="uploadProject()">رفع الصورة ونشرها</button>
+    </div>
+
+    <div class="card">
+      <h3>معرض الأعمال</h3>
+      <div id="galleryGrid" class="gallery"></div>
+      <p id="galleryEmpty" class="muted" style="text-align:center; padding:12px;">لا توجد صور مضافة بعد.</p>
+    </div>
+  </section>
+
+  <!-- الحاسبة -->
+  <section id="tab-calc" class="tab-pane">
+    <div class="card">
+      <h3>حاسبة تقدير التكلفة</h3>
+      <div class="field">
+        <label>نوع الخدمة</label>
+        <select id="cType" onchange="calcPrice()">
+          <option value="marble">رخام (توريد وتركيب)</option>
+          <option value="granite">جرانيت (توريد وتركيب)</option>
+          <option value="contracting">مقاولات عامة</option>
+          <option value="landscape">لاندسكيب</option>
+          <option value="finishing">تشطيبات عامة</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>المساحة / الكمية (متر)</label>
+        <input id="cQty" type="number" min="1" step="0.5" value="10" oninput="calcPrice()" />
+      </div>
+      <div class="field">
+        <label>مصاريف نقل / إضافات (اختياري)</label>
+        <input id="cExtra" type="number" min="0" value="0" oninput="calcPrice()" />
+      </div>
+      <div class="result-box">
+        <div class="muted">التكلفة التقديرية</div>
+        <div id="cTotal" class="price">0 جنيه</div>
+        <div id="cDetail" class="muted"></div>
+      </div>
+      <button class="btn btn-wa btn-full" style="margin-top:12px;" onclick="sendCalcWa()">إرسال المقايسة عبر واتساب</button>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="tab-settings" class="tab-pane">
+    <div class="card">
+      <h3>إعدادات الموقع والأسعار</h3>
+      <div class="field"><label>اسم المؤسسة</label><input id="sName" type="text" /></div>
+      <div class="field"><label>اسم الإدارة / المعلم</label><input id="sOwner" type="text" /></div>
+      <div class="field"><label>وصف الرئيسية</label><textarea id="sDesc" rows="3"></textarea></div>
+      <div class="field"><label>رقم الهاتف</label><input id="sPhone" type="tel" /></div>
+      <div class="field"><label>رقم الواتساب (بكود الدولة مثل 2010...)</label><input id="sWa" type="tel" /></div>
+      <div class="field"><label>العنوان</label><input id="sAddress" type="text" /></div>
+      <h3 style="margin-top:14px;">أسعار المتر الافتراضية (جنيه)</h3>
+      <div class="field"><label>سعر متر الرخام</label><input id="rMarble" type="number" /></div>
+      <div class="field"><label>سعر متر الجرانيت</label><input id="rGranite" type="number" /></div>
+      <div class="field"><label>سعر متر المقاولات</label><input id="rContracting" type="number" /></div>
+      <div class="field"><label>سعر متر اللاندسكيب</label><input id="rLandscape" type="number" /></div>
+      <div class="field"><label>سعر متر التشطيبات</label><input id="rFinishing" type="number" /></div>
+      <button id="btnSave" class="btn btn-gold btn-full" onclick="saveSettings()">حفظ ومزامنة أونلاين</button>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button class="active" onclick="switchTab('home', this)">🏠<span>الرئيسية</span></button>
+  <button onclick="switchTab('portfolio', this)">🖼️<span>المعرض</span></button>
+  <button onclick="switchTab('calc', this)">🧮<span>الحاسبة</span></button>
+  <button onclick="switchTab('settings', this)">⚙️<span>الإعدادات</span></button>
+</nav>
+
+<script>
+  // === بيانات الربط مع Supabase ===
+  const SUPABASE_URL = "https://zozizfebpgnkhprxpwsb.supabase.co";
+  const SUPABASE_KEY = "Sb_publishable_kH7RenEUaO-n1xnzslvHwA_aQEOJi4z";
+  const STORAGE_BUCKET = "elsheikh-media";
+  const STATE_ID = "main";
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const DEFAULT_STATE = {
+    name: "أولاد الشيخ للمقاولات والرخام",
+    owner: "المعلم عبد المنعم الشيخ",
+    desc: "تصميم وتوريد وتركيب الرخام والجرانيت، أعمال المقاولات العامة، اللاندسكيب، والتشطيبات الفاخرة بدقة والتزام كامل بالمواعيد.",
+    phone: "01000000000",
+    wa: "201000000000",
+    address: "مصر",
+    rates: { marble: 1200, granite: 1600, contracting: 2500, landscape: 900, finishing: 3000 },
+    portfolio: []
+  };
+
+  let state = JSON.parse(localStorage.getItem("elsheikh_state") || "null") || structuredClone(DEFAULT_STATE);
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window.__tt);
+    window.__tt = setTimeout(() => t.style.display = "none", 2600);
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-pane").forEach(el => el.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    document.querySelectorAll("nav.bottom button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function render() {
+    document.getElementById("hdrName").textContent = state.name;
+    document.getElementById("hdrOwner").textContent = "إدارة: " + state.owner;
+    document.getElementById("heroTitle").textContent = state.name;
+    document.getElementById("heroDesc").textContent = state.desc;
+    document.getElementById("infoPhone").textContent = state.phone;
+    document.getElementById("infoAddress").textContent = state.address;
+    document.getElementById("btnCall").href = "tel:" + state.phone.replace(/\s+/g, "");
+    document.getElementById("btnWa").href = "https://wa.me/" + state.wa.replace(/[^0-9]/g, "");
+
+    document.getElementById("sName").value = state.name;
+    document.getElementById("sOwner").value = state.owner;
+    document.getElementById("sDesc").value = state.desc;
+    document.getElementById("sPhone").value = state.phone;
+    document.getElementById("sWa").value = state.wa;
+    document.getElementById("sAddress").value = state.address;
+    document.getElementById("rMarble").value = state.rates.marble;
+    document.getElementById("rGranite").value = state.rates.granite;
+    document.getElementById("rContracting").value = state.rates.contracting;
+    document.getElementById("rLandscape").value = state.rates.landscape;
+    document.getElementById("rFinishing").value = state.rates.finishing;
+
+    const grid = document.getElementById("galleryGrid");
+    const empty = document.getElementById("galleryEmpty");
+    grid.innerHTML = "";
+    if (!state.portfolio || state.portfolio.length === 0) {
+      empty.style.display = "block";
+    } else {
+      empty.style.display = "none";
+      state.portfolio.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "g-item";
+        div.innerHTML = `
+          <img src="${item.url}" alt="${item.title}" loading="lazy" />
+          <div class="g-body">
+            <div>
+              <div class="g-title">${item.title}</div>
+              <div class="g-cat">${item.category}</div>
+            </div>
+            <button class="btn btn-danger" style="padding:6px; font-size:12px;" onclick="deleteProject(${idx})">حذف</button>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+    calcPrice();
+  }
+
+  function calcPrice() {
+    const type = document.getElementById("cType").value;
+    const qty = Math.max(0, parseFloat(document.getElementById("cQty").value) || 0);
+    const extra = Math.max(0, parseFloat(document.getElementById("cExtra").value) || 0);
+    const rate = Number(state.rates[type] || 0);
+    const total = qty * rate + extra;
+    document.getElementById("cTotal").textContent = total.toLocaleString("ar-EG") + " جنيه";
+    document.getElementById("cDetail").textContent = `سعر المتر: ${rate.toLocaleString("ar-EG")} × ${qty} + إضافات ${extra.toLocaleString("ar-EG")}`;
+  }
+
+  function sendCalcWa() {
+    const sel = document.getElementById("cType");
+    const label = sel.options[sel.selectedIndex].text;
+    const qty = document.getElementById("cQty").value;
+    const total = document.getElementById("cTotal").textContent;
+    const text = `مرحباً ${state.name}، أرغب في الاستفسار عن مقايسة:\n- الخدمة: ${label}\n- الكمية: ${qty} متر\n- التكلفة التقديرية: ${total}`;
+    window.open("https://wa.me/" + state.wa.replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent(text), "_blank");
+  }
+
+  async function loadRemote() {
+    try {
+      const { data, error } = await sb.from("app_state").select("data").eq("id", STATE_ID).maybeSingle();
+      if (!error && data && data.data) {
+        state = { ...structuredClone(DEFAULT_STATE), ...data.data, rates: { ...DEFAULT_STATE.rates, ...(data.data.rates || {}) } };
+        localStorage.setItem("elsheikh_state", JSON.stringify(state));
+        render();
+      }
+      document.getElementById("syncDot").classList.add("online");
+    } catch (e) {
+      console.warn("Offline mode:", e);
+    }
+  }
+
+  async function pushRemote() {
+    localStorage.setItem("elsheikh_state", JSON.stringify(state));
+    const { error } = await sb.from("app_state").upsert({
+      id: STATE_ID,
+      data: state,
+      updated_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    document.getElementById("syncDot").classList.add("online");
+  }
+
+  async function saveSettings() {
+    const btn = document.getElementById("btnSave");
+    btn.disabled = true; btn.textContent = "جاري الحفظ...";
+    try {
+      state.name = document.getElementById("sName").value.trim() || DEFAULT_STATE.name;
+      state.owner = document.getElementById("sOwner").value.trim() || DEFAULT_STATE.owner;
+      state.desc = document.getElementById("sDesc").value.trim() || DEFAULT_STATE.desc;
+      state.phone = document.getElementById("sPhone").value.trim() || DEFAULT_STATE.phone;
+      state.wa = document.getElementById("sWa").value.trim() || DEFAULT_STATE.wa;
+      state.address = document.getElementById("sAddress").value.trim() || DEFAULT_STATE.address;
+      state.rates = {
+        marble: Number(document.getElementById("rMarble").value) || 0,
+        granite: Number(document.getElementById("rGranite").value) || 0,
+        contracting: Number(document.getElementById("rContracting").value) || 0,
+        landscape: Number(document.getElementById("rLandscape").value) || 0,
+        finishing: Number(document.getElementById("rFinishing").value) || 0
+      };
+      await pushRemote();
+      render();
+      showToast("تم الحفظ والمزامنة مع Supabase بنجاح");
+    } catch (err) {
+      console.error(err);
+      showToast("تم الحفظ محلياً (تعذرت المزامنة)");
+    } finally {
+      btn.disabled = false; btn.textContent = "حفظ ومزامنة أونلاين";
+    }
+  }
+
+  async function uploadProject() {
+    const title = document.getElementById("pTitle").value.trim();
+    const category = document.getElementById("pCat").value;
+    const fileInput = document.getElementById("pFile");
+    const file = fileInput.files[0];
+    if (!file) return showToast("اختر صورة أولاً");
+    const btn = document.getElementById("btnUpload");
+    btn.disabled = true; btn.textContent = "جاري الرفع...";
+    try {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `work_${Date.now()}.${ext}`;
+      const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
+      if (upErr) throw upErr;
+      const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+      state.portfolio = state.portfolio || [];
+      state.portfolio.unshift({ title: title || "عمل من أعمال أولاد الشيخ", category, url: pub.publicUrl, path });
+      await pushRemote();
+      document.getElementById("pTitle").value = "";
+      fileInput.value = "";
+      render();
+      showToast("تم رفع الصورة ونشرها للجميع");
+    } catch (err) {
+      console.error(err);
+      showToast("حدث خطأ أثناء رفع الصورة");
+    } finally {
+      btn.disabled = false; btn.textContent = "رفع الصورة ونشرها";
+    }
+  }
+
+  async function deleteProject(idx) {
+    const item = state.portfolio[idx];
+    if (!item) return;
+    try {
+      if (item.path) await sb.storage.from(STORAGE_BUCKET).remove([item.path]);
+      state.portfolio.splice(idx, 1);
+      await pushRemote();
+      render();
+      showToast("تم حذف الصورة");
+    } catch (err) {
+      console.error(err);
+      showToast("تعذر الحذف من السحابة");
+    }
+  }
+
+  render();
+  loadRemote();
+</script>
+</body>
+</html>
