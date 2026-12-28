@@ -450,7 +450,7 @@
     desc: "تصميم وتنفيذ وتركيب جميع أنواع الرخام والجرانيت (مطابخ، سلالم، أرضيات، مداخل، حمامات) بالإضافة إلى أعمال المقاولات العامة والتشطيبات والإنترلوك واللاندسكيب بأعلى دقة وإتقان.",
     theme: "light",
     pin: "1234",
-    avatar: "",
+    avatar: "images/avatar.jpg",
     ads: [
       { title: "تفصيل وتركيب مطابخ رخام وجرانيت بأعلى تشطيب", tag: "الأكثر طلباً" },
       { title: "تنفيذ أعمال الإنترلوك والتشطيبات والمقاولات العامة", tag: "مقاولات ولاندسكيب" }
@@ -464,10 +464,19 @@
       { name: "جرانيت أحمر فرس", cat: "جرانيت مصري", price: 1750, color: "#8c4a42" },
       { name: "أعمال إنترلوك ولاندسكيب", cat: "مقاولات", price: 650, color: "#5e6a6e" }
     ],
-    portfolio: []
+    portfolio: [
+      { title: "المعلم عبدالمنعم في معرض StoneAfrica 2026", category: "StoneAfrica 2026", url: "images/stone_africa_2.jpg", path: "" },
+      { title: "تغطية معرض StoneAfrica 2026 للرخام والجرانيت", category: "StoneAfrica 2026", url: "images/stone_africa_1.jpg", path: "" },
+      { title: "جولة المعرض والتشطيبات", category: "StoneAfrica 2026", url: "images/exhibition.jpg", path: "" },
+      { title: "تصميم إنترلوك ولاندسكيب متكامل", category: "لاندسكيب وإنترلوك", url: "images/interlock_design.jpg", path: "" },
+      { title: "مخطط مقاسات الإنترلوك والممرات", category: "لاندسكيب وإنترلوك", url: "images/interlock_plan.jpg", path: "" },
+      { title: "تنفيذ لاندسكيب وأحواض وممرات رخام", category: "لاندسكيب وإنترلوك", url: "images/landscape.jpg", path: "" },
+      { title: "من أعمالنا في الرخام والجرانيت", category: "رخام وجرانيت", url: "images/work1.jpg", path: "" },
+      { title: "تنفيذ وتشطيبات ومقاولات عامة", category: "مقاولات وتشطيبات", url: "images/work2.jpg", path: "" }
+    ]
   };
 
-  let state = JSON.parse(localStorage.getItem("elsheikh_v2") || "null") || structuredClone(DEFAULT_STATE);
+  let state = JSON.parse(localStorage.getItem("elsheikh_v3") || "null") || structuredClone(DEFAULT_STATE);
   let activeFilter = "الكل";
   let adminUnlocked = false;
 
@@ -623,7 +632,7 @@
   }
 
   async function syncSave() {
-    localStorage.setItem("elsheikh_v2", JSON.stringify(state));
+    localStorage.setItem("elsheikh_v3", JSON.stringify(state));
     const { error } = await sb.from("app_state").upsert({ id: STATE_ID, data: state, updated_at: new Date().toISOString() });
     if (error) throw error;
     document.getElementById("syncBadge").textContent = "متصل أونلاين ✓";
@@ -634,7 +643,7 @@
       const { data, error } = await sb.from("app_state").select("data").eq("id", STATE_ID).maybeSingle();
       if (!error && data && data.data && data.data.materials) {
         state = { ...structuredClone(DEFAULT_STATE), ...data.data };
-        localStorage.setItem("elsheikh_v2", JSON.stringify(state));
+        localStorage.setItem("elsheikh_v3", JSON.stringify(state));
         render();
       }
       document.getElementById("syncBadge").textContent = "متصل أونلاين ✓";
