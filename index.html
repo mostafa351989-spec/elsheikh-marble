@@ -205,10 +205,8 @@
     const box = document.getElementById("v9BaBox");
     const bImg = document.getElementById("v9BaBefore");
     const aImg = document.getElementById("v9BaAfter");
-    const portImg = (typeof state !== "undefined" && state.portfolio && state.portfolio[0] && state.portfolio[0].img) || "";
-    const fallbackImg = portImg || (typeof state !== "undefined" && state.heroImage) || "exhibition.jpg";
-    const beforeSrc = (typeof state !== "undefined" && state.baBefore) || fallbackImg;
-    const afterSrc = (typeof state !== "undefined" && state.baAfter) || fallbackImg;
+    const beforeSrc = (typeof state !== "undefined" && state.baBefore) || "images/work1.jpg";
+    const afterSrc = (typeof state !== "undefined" && state.baAfter) || "images/exhibition.jpg";
     if (bImg) bImg.src = beforeSrc;
     if (aImg) aImg.src = afterSrc;
     if (bImg && box) bImg.style.width = (box.clientWidth || 320) + "px";
@@ -1125,9 +1123,9 @@
           <span class="ex-tag">اسحب الشريط يميناً ويساراً</span>
         </div>
         <div class="v9-ba-box" id="v9BaBox">
-          <img id="v9BaAfter" src="work1.jpg" alt="بعد التشطيب" />
+          <img id="v9BaAfter" src="images/work1.jpg" alt="بعد التشطيب" />
           <div class="v9-ba-before-wrap" id="v9BaBeforeWrap">
-            <img id="v9BaBefore" src="work1.jpg" alt="قبل التشطيب" />
+            <img id="v9BaBefore" src="images/work1.jpg" alt="قبل التشطيب" />
           </div>
           <span class="v9-ba-tag before">قبل التشطيب</span>
           <span class="v9-ba-tag after">بعد التشطيب</span>
