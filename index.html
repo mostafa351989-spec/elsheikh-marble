@@ -176,14 +176,40 @@
     if (bImg && box) bImg.style.width = box.clientWidth + "px";
   }
 
+  
+  async function v9UploadBA(kind, input) {
+    const f = input.files[0]; if (!f) return;
+    toast(kind === "before" ? "جاري رفع صورة قبل التشطيب..." : "جاري رفع صورة بعد التشطيب...");
+    try {
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `ba_${kind}_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
+      if (error) throw error;
+      const url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      if (kind === "before") state.baBefore = url; else state.baAfter = url;
+      v9InitBA(); await syncSave();
+      toast("تم تحديث صورة المقارنة أونلاين ✓");
+    } catch (e) {
+      try {
+        const dataUrl = await fileToDataUrl(f, 820);
+        if (kind === "before") state.baBefore = dataUrl; else state.baAfter = dataUrl;
+        v9InitBA(); await syncSave();
+        toast("تم حفظ صورة المقارنة بنجاح ✓");
+      } catch {
+        toast("تعذر رفع الصورة");
+      }
+    } finally { input.value = ""; }
+  }
+
   function v9InitBA() {
     const box = document.getElementById("v9BaBox");
     const bImg = document.getElementById("v9BaBefore");
     const aImg = document.getElementById("v9BaAfter");
-    if (aImg && typeof state !== "undefined" && state.heroImage) {
-      aImg.src = state.heroImage;
-      if (bImg) bImg.src = state.heroImage;
-    }
+    const fallbackImg = (typeof state !== "undefined" && (state.heroImage || (state.projects && state.projects[0] && state.projects[0].img))) || "https://mostafa351989-spec.github.io/elsheikh-marble/work1.jpg";
+    const beforeSrc = (typeof state !== "undefined" && state.baBefore) || fallbackImg;
+    const afterSrc = (typeof state !== "undefined" && state.baAfter) || fallbackImg;
+    if (bImg) bImg.src = beforeSrc;
+    if (aImg) aImg.src = afterSrc;
     if (bImg && box) bImg.style.width = box.clientWidth + "px";
     v9SlideBA(document.getElementById("v9BaRange")?.value || 50);
   }
@@ -1263,6 +1289,16 @@
     </div>
 
     <div id="adminPanel" style="display:none;">
+
+    <div class="card">
+      <h3>ضبط صور مقارنة (قبل / بعد)</h3>
+      <p class="sub" style="margin-bottom:10px;">ارفع صورتين لنفس المكان من موبايلك وهيتحدث شريط السحب في الصفحة الرئيسية فوراً.</p>
+      <div class="grid-2 stack-sm">
+        <div class="field"><label>صورة قبل التشطيب</label><input type="file" accept="image/*" onchange="v9UploadBA('before', this)" /></div>
+        <div class="field"><label>صورة بعد التشطيب</label><input type="file" accept="image/*" onchange="v9UploadBA('after', this)" /></div>
+      </div>
+    </div>
+
 
   
     <div class="card">
