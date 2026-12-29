@@ -205,12 +205,13 @@
     const box = document.getElementById("v9BaBox");
     const bImg = document.getElementById("v9BaBefore");
     const aImg = document.getElementById("v9BaAfter");
-    const fallbackImg = (typeof state !== "undefined" && (state.heroImage || (state.projects && state.projects[0] && state.projects[0].img))) || "https://mostafa351989-spec.github.io/elsheikh-marble/work1.jpg";
+    const portImg = (typeof state !== "undefined" && state.portfolio && state.portfolio[0] && state.portfolio[0].img) || "";
+    const fallbackImg = portImg || (typeof state !== "undefined" && state.heroImage) || "exhibition.jpg";
     const beforeSrc = (typeof state !== "undefined" && state.baBefore) || fallbackImg;
     const afterSrc = (typeof state !== "undefined" && state.baAfter) || fallbackImg;
     if (bImg) bImg.src = beforeSrc;
     if (aImg) aImg.src = afterSrc;
-    if (bImg && box) bImg.style.width = box.clientWidth + "px";
+    if (bImg && box) bImg.style.width = (box.clientWidth || 320) + "px";
     v9SlideBA(document.getElementById("v9BaRange")?.value || 50);
   }
 
@@ -1875,15 +1876,25 @@
     } catch {}
   }
   async function saveSettings() {
-    state.name = document.getElementById("sName").value.trim() || DEFAULT_STATE.name;
-    state.owner = document.getElementById("sOwner").value.trim() || DEFAULT_STATE.owner;
-    state.phone = document.getElementById("sPhone").value.trim() || DEFAULT_STATE.phone;
-    state.wa = document.getElementById("sWa").value.trim() || DEFAULT_STATE.wa;
-    state.address = document.getElementById("sAddress").value.trim() || DEFAULT_STATE.address;
-    state.desc = document.getElementById("sDesc").value.trim() || DEFAULT_STATE.desc;
-    state.theme = document.getElementById("sTheme").value;
-    state.pin = document.getElementById("sPin").value.trim() || "1234";
-    render(); try { await syncSave(); toast("تم الحفظ والمزامنة"); } catch { toast("تم الحفظ محلياً"); }
+    const getV = (id, fb) => { const el = document.getElementById(id); return el ? el.value.trim() : fb; };
+    state.name = getV("sName", state.name || DEFAULT_STATE.name);
+    state.owner = getV("sOwner", state.owner || DEFAULT_STATE.owner);
+    state.phone = getV("sPhone", state.phone || DEFAULT_STATE.phone);
+    state.wa = getV("sWa", state.wa || DEFAULT_STATE.wa);
+    state.address = getV("sAddress", state.address || DEFAULT_STATE.address);
+    state.desc = getV("sDesc", state.desc || DEFAULT_STATE.desc);
+    state.theme = getV("sTheme", state.theme || "light");
+    const newPin = getV("sPin", "");
+    if (newPin) state.pin = newPin;
+
+    localStorage.setItem("elsheikh_v4", JSON.stringify(state));
+    if (typeof render === "function") render();
+    const ok = await syncSave();
+    if (ok) {
+      toast("تم حفظ الإعدادات والرمز السري أونلاين ✓");
+    } else {
+      toast("تم الحفظ محلياً (تحقق من الاتصال للمزامنة أونلاين)");
+    }
   }
   
   function fileToDataUrl(file, maxW = 600) {
