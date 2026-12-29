@@ -1037,15 +1037,29 @@
     runCalc();
   }
   function runCalc() {
-    const mat = (state.materials || [])[Number(document.getElementById("cMat").value) || 0] || { name: "خامة", price: 0 };
-    const area = document.getElementById("cMode").value === "area" ? Math.max(0, +document.getElementById("cArea").value || 0) : Math.max(0, (+document.getElementById("cLen").value || 0) * (+document.getElementById("cWid").value || 0));
-    const waste = Math.max(0, +document.getElementById("cWaste").value || 0);
-    const extra = Math.max(0, +document.getElementById("cExtra").value || 0);
-    const disc = Math.max(0, +document.getElementById("cDisc").value || 0);
-    const eff = area * (1 + waste / 100);
-    const total = (eff * Number(mat.price || 0) + extra) * (1 - disc / 100);
-    document.getElementById("cTotal").textContent = Math.round(total).toLocaleString("ar-EG") + " ج";
-    document.getElementById("cBreak").innerHTML = `الخامة: ${mat.name} | الصافي: ${area.toFixed(2)} م² | بالهالك (${waste}%): ${eff.toFixed(2)} م²<br/>المتر: ${Number(mat.price).toLocaleString("ar-EG")} ج | إضافات: ${extra} ج | خصم: ${disc}%`;
+    const sel = document.getElementById("cMat");
+    if (!sel) return;
+    const mats = (state.materials && state.materials.length) ? state.materials : DEFAULT_STATE.materials;
+    if (!sel.options.length) {
+      sel.innerHTML = mats.map((m, i) => `<option value="${i}">${m.name} (${Number(m.price || 0).toLocaleString("ar-EG")} ج/م)</option>`).join("");
+    }
+    const idx = Number(sel.value) || 0;
+    const mat = mats[idx] || mats[0] || { name: "رخام", price: 1450 };
+    const pricePerM = Number(mat.price) || 0;
+    const mode = document.getElementById("cMode")?.value || "area";
+    const area = mode === "area"
+      ? Math.max(0, parseFloat(document.getElementById("cArea")?.value) || 0)
+      : Math.max(0, (parseFloat(document.getElementById("cLen")?.value) || 0) * (parseFloat(document.getElementById("cWid")?.value) || 0));
+    const waste = Math.max(0, parseFloat(document.getElementById("cWaste")?.value) || 0);
+    const extra = Math.max(0, parseFloat(document.getElementById("cExtra")?.value) || 0);
+    const disc = Math.max(0, Math.min(100, parseFloat(document.getElementById("cDisc")?.value) || 0));
+    const effArea = area * (1 + waste / 100);
+    const subtotal = effArea * pricePerM + extra;
+    const total = Math.max(0, subtotal * (1 - disc / 100));
+    const totEl = document.getElementById("cTotal");
+    const brkEl = document.getElementById("cBreak");
+    if (totEl) totEl.textContent = Math.round(total).toLocaleString("ar-EG") + " ج";
+    if (brkEl) brkEl.innerHTML = `الخامة: ${mat.name} | الصافي: ${area.toFixed(2)} م² | بالهالك (${waste}%): ${effArea.toFixed(2)} م²<br/>سعر المتر: ${pricePerM.toLocaleString("ar-EG")} ج | إضافات: ${extra} ج | خصم: ${disc}%`;
   }
   function sendQuoteWa() {
     window.open(`https://wa.me/${normWa(state.wa)}?text=${encodeURIComponent("عرض سعر من " + state.name + ":\n" + document.getElementById("cBreak").innerText + "\nالإجمالي: " + document.getElementById("cTotal").textContent)}`, "_blank");
@@ -1053,7 +1067,7 @@
   function unlockAdmin() {
     if (document.getElementById("pinInput").value.trim() === String(state.pin || "1234")) {
       adminUnlocked = true;
-      document.body.classList.add('admin-on'); document.getElementById("adminLock").style.display = "none"; document.getElementById("adminPanel").style.display = "block"; renderGallery(); toast("تم فتح الإدارة");
+      document.body.classList.add('admin-on'); document.getElementById("adminLock").style.display = "none"; document.getElementById("adminPanel").style.display = "block"; renderGallery(); if (typeof loadLeads === "function") loadLeads(); toast("تم فتح الإدارة");
     } else toast("الرمز السري غير صحيح");
   }
   function lockAdmin() {
