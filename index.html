@@ -1727,7 +1727,7 @@
     } catch (err) {
       const b = document.getElementById("syncBadge");
       if (b) b.textContent = "فشل الحفظ أونلاين!";
-      toast("تحذير: فشل الحفظ في Supabase (" + (err?.message || "تحقق من الصلاحيات") + ")");
+      toast("تحذير: فشل الحفظ في Supabase");
       console.error("Supabase syncSave error:", err);
       return false;
     }
@@ -1735,17 +1735,199 @@
   async function loadRemote() {
     try {
       const { data, error } = await sb.from("app_state").select("data").eq("id", "main").maybeSingle();
-      if (error) throw error;
-      if (data && data.data && typeof data.data === "object") {
+      if (!error && data?.data && typeof data.data === 'object') {
         state = { ...structuredClone(DEFAULT_STATE), ...data.data };
         localStorage.setItem("elsheikh_v4", JSON.stringify(state));
-        if (typeof render === "function") render();
-        if (typeof applyHomeCms === "function") applyHomeCms();
-        if (typeof loadCalcStorage === "function") loadCalcStorage();
-        if (typeof v9InitBA === "function") v9InitBA();
+      
+  async function saveQuoteRequest() {
+    const cname = prompt("اكتب اسمك الكريم لحجز المعاينة:");
+    if (!cname) return;
+    const cphone = prompt("اكتب رقم هاتفك أو واتساب للتواصل:");
+    if (!cphone) return;
+    const ref = "ES-" + new Date().getFullYear() + "-" + Math.floor(1000 + Math.random() * 9000);
+    const totalTxt = document.getElementById("cTotal").textContent;
+    const mat = (state.materials || [])[Number(document.getElementById("cMat").value) || 0] || { name: "خامة" };
+    const area = document.getElementById("cMode").value === "area"
+      ? (+document.getElementById("cArea").value || 0)
+      : ((+document.getElementById("cLen").value || 0) * (+document.getElementById("cWid").value || 0));
+    const totalNum = Number(totalTxt.replace(/[^0-9]/g, "")) || 0;
+    const lead = {
+      ref_code: ref,
+      customer_name: cname.trim(),
+      customer_phone: cphone.trim(),
+      material_name: mat.name,
+      area_m2: area,
+      waste_pct: +document.getElementById("cWaste").value || 0,
+      extra_cost: +document.getElementById("cExtra").value || 0,
+      discount_pct: +document.getElementById("cDisc").value || 0,
+      total_price: totalNum,
+      status: "جديد",
+      created_at: new Date().toISOString()
+    };
+    try {
+      const { error } = await sb.from("quotes_leads").insert(lead);
+      if (error) throw error;
+    } catch {
+      state.leads = state.leads || [];
+      state.leads.unshift(lead);
+      try { await syncSave(); } catch {}
+    }
+    const qr = document.getElementById("quoteResult");
+    if (qr) qr.textContent = "تم تسجيل طلبك بنجاح! رقم المتابعة: " + ref;
+    toast("تم حفظ الطلب برقم: " + ref);
+  }
+
+  async function loadLeads() {
+    const box = document.getElementById("adminLeads");
+    if (!box) return;
+    box.innerHTML = '<p class="sub">جاري التحميل...</p>';
+    let rows = [];
+    try {
+      const { data, error } = await sb.from("quotes_leads").select("*").order("created_at", { ascending: false }).limit(30);
+      if (!error && data) rows = data;
+      else rows = state.leads || [];
+    } catch {
+      rows = state.leads || [];
+    }
+    if (!rows.length) {
+      box.innerHTML = '<p class="sub">لا توجد طلبات معاينة حتى الآن.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(r => `
+      <div class="ad-banner" style="flex-direction:column; align-items:stretch; gap:4px;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${r.customer_name} (${r.ref_code})</strong>
+          <span>${r.status || "جديد"}</span>
+        </div>
+        <div class="sub">${r.material_name} | ${r.area_m2} م² | الإجمالي: ${Number(r.total_price || 0).toLocaleString("ar-EG")} ج</div>
+        <div style="display:flex; gap:6px; margin-top:4px;">
+          <a class="btn btn-wa btn-sm" href="https://wa.me/${normWa(r.customer_phone)}" target="_blank">واتساب العميل</a>
+          <a class="btn btn-outline btn-sm" href="tel:${r.customer_phone}">اتصال</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+
+  const SVC_DATA = [
+    { tag: "معارض دولية", title: "تغطية وحضور StoneAfrica 2026", desc: "أحدث خامات الرخام والجرانيت العالمية وتقنيات القص والتشطيب لتقديم مستوى غير مسبوق.", img: "images/stone_africa_2.jpg", matIdx: 0 },
+    { tag: "لاندسكيب وممرات", title: "تصميم وتنفيذ الإنترلوك واللاندسكيب", desc: "مخططات هندسية دقيقة للممرات والأحواض والبردورات والحدائق بتسليم مفتاح.", img: "images/interlock_design.jpg", matIdx: 6 },
+    { tag: "مطابخ وسلالم", title: "توريد وتركيب الرخام والجرانيت", desc: "مطابخ، سلالم، مداخل وحمامات بخامات جلالة، تريستا، أسود أسواني، جندولا وأحمر فرس.", img: "images/work1.jpg", matIdx: 0 },
+    { tag: "تسليم مفتاح", title: "أعمال المقاولات والتشطيبات العامة", desc: "إشراف وتنفيذ متكامل للمشروعات السكنية والتجارية بأعلى دقة والتزام بالمواعيد.", img: "images/work2.jpg", matIdx: 3 }
+  ];
+  let currentSvcIdx = 0;
+
+  function selectSvc(idx, btn) {
+    currentSvcIdx = idx;
+    const d = SVC_DATA[idx] || SVC_DATA[0];
+    document.querySelectorAll("#svcTabs .p-svc-tab").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    document.getElementById("svcImg").src = d.img;
+    document.getElementById("svcTag").textContent = d.tag;
+    document.getElementById("svcTitle").textContent = d.title;
+    document.getElementById("svcDesc").textContent = d.desc;
+  }
+
+  function jumpToCalcBySvc() {
+    const d = SVC_DATA[currentSvcIdx] || SVC_DATA[0];
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[d.matIdx]) sel.value = String(d.matIdx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+  }
+
+  function pickMaterialForCalc(idx) {
+    const sel = document.getElementById("cMat");
+    if (sel && sel.options[idx]) sel.value = String(idx);
+    runCalc();
+    switchTab('calc', document.querySelectorAll('nav.bottom button')[2]);
+    toast("تم اختيار الخامة في الحاسبة الذكية");
+  }
+
+  function renderHomeInteractive() {
+    const ex = document.getElementById("execAv");
+    if (ex) ex.src = state.avatar || "images/avatar.jpg";
+    const strip = document.getElementById("homeMatStrip");
+    if (strip) {
+      strip.innerHTML = (state.materials || []).map((m, i) => `
+        <div class="p-mat-pill" onclick="pickMaterialForCalc(${i})">
+          <div class="tex" style="background:${m.tex || '#d4c3aa'}"></div>
+          <div class="meta"><strong>${m.name}</strong><span>${Number(m.price).toLocaleString("ar-EG")} ج / م</span></div>
+        </div>
+      `).join("");
+    }
+    document.querySelectorAll(".p-stat strong[data-count]").forEach(el => {
+      const target = Number(el.dataset.count) || 0;
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 24));
+      const iv = setInterval(() => {
+        cur += step;
+        if (cur >= target) { el.textContent = target === 27 ? "27" : (target === 100 ? "100" : "+" + target); clearInterval(iv); }
+        else el.textContent = cur;
+      }, 30);
+    });
+  }
+
+  const __origRender = render;
+  render = function(){ __origRender(); renderHomeInteractive(); };
+  render();
       }
-    } catch (err) {
-      console.error("Supabase loadRemote error:", err);
+    } catch {}
+  }
+  async function saveSettings() {
+    state.name = document.getElementById("sName").value.trim() || DEFAULT_STATE.name;
+    state.owner = document.getElementById("sOwner").value.trim() || DEFAULT_STATE.owner;
+    state.phone = document.getElementById("sPhone").value.trim() || DEFAULT_STATE.phone;
+    state.wa = document.getElementById("sWa").value.trim() || DEFAULT_STATE.wa;
+    state.address = document.getElementById("sAddress").value.trim() || DEFAULT_STATE.address;
+    state.desc = document.getElementById("sDesc").value.trim() || DEFAULT_STATE.desc;
+    state.theme = document.getElementById("sTheme").value;
+    state.pin = document.getElementById("sPin").value.trim() || "1234";
+    render(); try { await syncSave(); toast("تم الحفظ والمزامنة"); } catch { toast("تم الحفظ محلياً"); }
+  }
+  
+  function fileToDataUrl(file, maxW = 600) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = rej;
+        img.src = r.result;
+      };
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function uploadAvatar(input) {
+    const f = input.files[0]; if (!f) return;
+    toast("جاري رفع الصورة...");
+    try {
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `avatar_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
+      if (error) throw error;
+      state.avatar = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      render(); await syncSave();
+      toast("تم تحديث الصورة الشخصية أونلاين ✓");
+    } catch (e) {
+      try {
+        state.avatar = await fileToDataUrl(f, 480);
+        render(); await syncSave();
+        toast("تم حفظ الصورة الشخصية بنجاح ✓");
+      } catch {
+        toast("تعذر الرفع: " + (e?.message || "تحقق من الصلاحيات"));
+      }
+    } finally {
+      input.value = "";
     }
   }
   async function uploadProject() {
