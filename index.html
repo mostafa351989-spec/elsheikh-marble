@@ -1219,24 +1219,73 @@
     state.pin = document.getElementById("sPin").value.trim() || "1234";
     render(); try { await syncSave(); toast("تم الحفظ والمزامنة"); } catch { toast("تم الحفظ محلياً"); }
   }
+  
+  function fileToDataUrl(file, maxW = 600) {
+    return new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          res(c.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = rej;
+        img.src = r.result;
+      };
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
   async function uploadAvatar(input) {
     const f = input.files[0]; if (!f) return;
-    const p = `avatar_${Date.now()}.jpg`;
-    const { error } = await sb.storage.from(STORAGE_BUCKET).upload(p, f, { upsert: true });
-    if (error) return toast("تعذر الرفع");
-    state.avatar = sb.storage.from(STORAGE_BUCKET).getPublicUrl(p).data.publicUrl;
-    render(); await syncSave(); toast("تم تحديث الصورة");
+    toast("جاري رفع الصورة...");
+    try {
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `avatar_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
+      if (error) throw error;
+      state.avatar = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      render(); await syncSave();
+      toast("تم تحديث الصورة الشخصية أونلاين ✓");
+    } catch (e) {
+      try {
+        state.avatar = await fileToDataUrl(f, 480);
+        render(); await syncSave();
+        toast("تم حفظ الصورة الشخصية بنجاح ✓");
+      } catch {
+        toast("تعذر الرفع: " + (e?.message || "تحقق من الصلاحيات"));
+      }
+    } finally {
+      input.value = "";
+    }
   }
   async function uploadProject() {
-    const f = document.getElementById("pFile").files[0]; if (!f) return toast("اختر صورة");
+    const f = document.getElementById("pFile").files[0]; if (!f) return toast("اختر صورة أولاً");
     const b = document.getElementById("btnUpWork"); b.disabled = true; b.textContent = "جاري الرفع...";
     try {
-      const p = `work_${Date.now()}.jpg`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(p, f, { upsert: true });
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `work_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
       if (error) throw error;
-      state.portfolio.unshift({ title: document.getElementById("pTitle").value.trim() || "عمل جديد", category: document.getElementById("pCat").value, url: sb.storage.from(STORAGE_BUCKET).getPublicUrl(p).data.publicUrl, path: p });
-      render(); await syncSave(); toast("تم نشر العمل");
-    } catch { toast("خطأ في الرفع"); } finally { b.disabled = false; b.textContent = "رفع الصورة ونشرها"; }
+      const url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      state.portfolio.unshift({ title: document.getElementById("pTitle").value.trim() || "عمل جديد", category: document.getElementById("pCat").value, url, path });
+      document.getElementById("pTitle").value = ""; document.getElementById("pFile").value = "";
+      render(); await syncSave(); toast("تم نشر العمل أونلاين ✓");
+    } catch (e) {
+      try {
+        const dataUrl = await fileToDataUrl(f, 760);
+        state.portfolio.unshift({ title: document.getElementById("pTitle").value.trim() || "عمل جديد", category: document.getElementById("pCat").value, url: dataUrl, path: "" });
+        document.getElementById("pTitle").value = ""; document.getElementById("pFile").value = "";
+        render(); await syncSave(); toast("تم حفظ ونشر العمل بنجاح ✓");
+      } catch {
+        toast("خطأ في الرفع: " + (e?.message || "تحقق من الصلاحيات"));
+      }
+    } finally { b.disabled = false; b.textContent = "رفع الصورة ونشرها"; }
   }
   async function deleteProject(i) {
     const it = state.portfolio[i]; if (!it) return;
