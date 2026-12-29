@@ -1055,6 +1055,49 @@
     </div>
 
     <div id="adminPanel" style="display:none;">
+
+  
+    <div class="card">
+      <h3>محرر الصفحة الرئيسية الكامل (صور • نصوص • إطارات)</h3>
+      <p class="sub" style="margin-bottom:10px;">تحكم كامل في صورة الهيرو، كلمة الإدارة، وإضافة كروت أو صور بإطارات مخصصة تظهر فوراً في الصفحة الرئيسية.</p>
+
+      <div class="field"><label>صورة الهيرو الرئيسية (أعلى الصفحة)</label><input type="file" accept="image/*" onchange="uploadHeroImage(this)" /></div>
+      <div class="grid-2 stack-sm">
+        <div class="field">
+          <label>إطار صورة الهيرو</label>
+          <select id="cmsHeroFrame" onchange="saveHomeCms()">
+            <option value="frame-none">إطار افتراضي ناعم</option>
+            <option value="frame-gold">إطار ذهبي فاخر</option>
+            <option value="frame-double">إطار ذهبي مزدوج</option>
+            <option value="frame-dark">إطار تنفيذي داكن</option>
+          </select>
+        </div>
+        <div class="field"><label>شارة الهيرو</label><input id="cmsHeroTag" type="text" placeholder="StoneAfrica 2026" /></div>
+      </div>
+      <div class="field"><label>كلمة الإدارة التنفيذية</label><textarea id="cmsStatement" rows="3" placeholder="اكتب كلمة المعلم عبدالمنعم..."></textarea></div>
+      <button class="btn btn-gold btn-full" onclick="saveHomeCms()">حفظ تعديلات الهيرو وكلمة الإدارة</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
+
+      <h4 style="font-size:14px; font-weight:900; margin-bottom:8px;">+ إضافة عنصر جديد للصفحة الرئيسية (صورة + عنوان + نص + إطار)</h4>
+      <div class="field"><label>عنوان العنصر / العرض</label><input id="cmsNewTitle" type="text" placeholder="مثال: تشطيب مدخل رخام جلالة فص" /></div>
+      <div class="field"><label>التصنيف / سطر فرعي</label><input id="cmsNewTag" type="text" placeholder="مثال: أحدث الأعمال" /></div>
+      <div class="field"><label>الوصف أو النص المكتوب</label><textarea id="cmsNewText" rows="2" placeholder="اكتب أي تفاصيل تريد ظهورها..."></textarea></div>
+      <div class="grid-2 stack-sm">
+        <div class="field">
+          <label>شكل الإطار</label>
+          <select id="cmsNewFrame">
+            <option value="frame-gold">إطار ذهبي فاخر</option>
+            <option value="frame-double">إطار ذهبي مزدوج</option>
+            <option value="frame-dark">إطار داكن رسمي</option>
+            <option value="frame-none">بدون إطار بارز</option>
+          </select>
+        </div>
+        <div class="field"><label>صورة اختيارية</label><input id="cmsNewFile" type="file" accept="image/*" /></div>
+      </div>
+      <button class="btn btn-wa btn-full" id="btnAddCmsBlock" onclick="addHomeBlock()">إضافة ونشر في الصفحة الرئيسية</button>
+      <div id="cmsBlocksAdminList" style="margin-top:12px;"></div>
+    </div>
       <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <div><h3>وضع الإدارة مفعّل</h3><span class="sub">كل تعديل يتزامن مع Supabase</span></div>
         <button class="btn btn-outline btn-sm" onclick="lockAdmin()">قفل الإدارة</button>
@@ -1128,48 +1171,6 @@
         <button class="btn btn-danger btn-full" onclick="resetDefaults()">إعادة ضبط البيانات</button>
       </div>
     </div>
-  
-    <div class="card">
-      <h3>محرر الصفحة الرئيسية الكامل (صور • نصوص • إطارات)</h3>
-      <p class="sub" style="margin-bottom:10px;">تحكم كامل في صورة الهيرو، كلمة الإدارة، وإضافة كروت أو صور بإطارات مخصصة تظهر فوراً في الصفحة الرئيسية.</p>
-
-      <div class="field"><label>صورة الهيرو الرئيسية (أعلى الصفحة)</label><input type="file" accept="image/*" onchange="uploadHeroImage(this)" /></div>
-      <div class="grid-2 stack-sm">
-        <div class="field">
-          <label>إطار صورة الهيرو</label>
-          <select id="cmsHeroFrame" onchange="saveHomeCms()">
-            <option value="frame-none">إطار افتراضي ناعم</option>
-            <option value="frame-gold">إطار ذهبي فاخر</option>
-            <option value="frame-double">إطار ذهبي مزدوج</option>
-            <option value="frame-dark">إطار تنفيذي داكن</option>
-          </select>
-        </div>
-        <div class="field"><label>شارة الهيرو</label><input id="cmsHeroTag" type="text" placeholder="StoneAfrica 2026" /></div>
-      </div>
-      <div class="field"><label>كلمة الإدارة التنفيذية</label><textarea id="cmsStatement" rows="3" placeholder="اكتب كلمة المعلم عبدالمنعم..."></textarea></div>
-      <button class="btn btn-gold btn-full" onclick="saveHomeCms()">حفظ تعديلات الهيرو وكلمة الإدارة</button>
-
-      <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
-
-      <h4 style="font-size:14px; font-weight:900; margin-bottom:8px;">+ إضافة عنصر جديد للصفحة الرئيسية (صورة + عنوان + نص + إطار)</h4>
-      <div class="field"><label>عنوان العنصر / العرض</label><input id="cmsNewTitle" type="text" placeholder="مثال: تشطيب مدخل رخام جلالة فص" /></div>
-      <div class="field"><label>التصنيف / سطر فرعي</label><input id="cmsNewTag" type="text" placeholder="مثال: أحدث الأعمال" /></div>
-      <div class="field"><label>الوصف أو النص المكتوب</label><textarea id="cmsNewText" rows="2" placeholder="اكتب أي تفاصيل تريد ظهورها..."></textarea></div>
-      <div class="grid-2 stack-sm">
-        <div class="field">
-          <label>شكل الإطار</label>
-          <select id="cmsNewFrame">
-            <option value="frame-gold">إطار ذهبي فاخر</option>
-            <option value="frame-double">إطار ذهبي مزدوج</option>
-            <option value="frame-dark">إطار داكن رسمي</option>
-            <option value="frame-none">بدون إطار بارز</option>
-          </select>
-        </div>
-        <div class="field"><label>صورة اختيارية</label><input id="cmsNewFile" type="file" accept="image/*" /></div>
-      </div>
-      <button class="btn btn-wa btn-full" id="btnAddCmsBlock" onclick="addHomeBlock()">إضافة ونشر في الصفحة الرئيسية</button>
-      <div id="cmsBlocksAdminList" style="margin-top:12px;"></div>
-    </div>
 
   </section>
 </main>
@@ -1238,6 +1239,7 @@
   const normWa = (n) => { const d = String(n || "").replace(/\D/g, ""); return d ? (d.startsWith("20") ? d : (d.startsWith("0") ? "2" + d : d)) : "201003510629"; };
 
   function switchTab(id, btn) {
+    if (id === 'portfolio') { setTimeout(() => { if (typeof renderGallery === 'function') renderGallery('الكل'); if (typeof renderMaterials === 'function') renderMaterials(); }, 20); }
     if (id === 'calc' && !adminUnlocked) { toast('الحاسبة متاحة للمسؤول فقط'); id = 'settings'; btn = document.querySelectorAll('nav.bottom button')[3]; }
     document.querySelectorAll(".tab-pane").forEach(x => x.classList.remove("active"));
     document.getElementById("tab-" + id).classList.add("active");
@@ -1846,6 +1848,7 @@
   render();
   applyHomeCms();
   loadCalcStorage();
+  if (typeof renderGallery === 'function') renderGallery('الكل');
   loadRemote();
 </script>
 </body>
