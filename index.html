@@ -580,6 +580,36 @@
       border-right: 3px solid var(--gold); padding-right: 12px;
     }
 
+  
+    /* === V7 PRECISION ERP CALCULATOR === */
+    .c-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    @media (max-width: 480px) { .c-row-3 { grid-template-columns: 1fr 1fr; } }
+    .c-profit-box {
+      background: rgba(22, 163, 74, 0.08);
+      border: 1px dashed rgba(22, 163, 74, 0.55);
+      border-radius: 14px; padding: 12px; margin-top: 10px;
+      font-size: 12.5px; color: var(--ink);
+    }
+    body.dark .c-profit-box { background: rgba(22, 163, 74, 0.14); }
+    .c-profit-box strong { color: #15803d; font-size: 14px; }
+    body.dark .c-profit-box strong { color: #4ade80; }
+    .c-item-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-right: 4px solid var(--gold); border-radius: 12px;
+      padding: 10px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .c-item-card .meta { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .c-dep-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+      background: rgba(255,255,255,0.08); border-radius: 12px; padding: 10px;
+    }
+    .c-dep-grid div { font-size: 11.5px; color: #e2e8f0; }
+    .c-dep-grid strong { display: block; font-size: 14px; color: var(--gold-soft); margin-top: 2px; }
+    @media print {
+      .c-profit-box, .no-print { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -759,38 +789,83 @@
   <!-- الحاسبة الذكية -->
   <section id="tab-calc" class="tab-pane">
     <div class="card">
-      <h3 style="margin-bottom:12px;">الحاسبة الذكية لعرض السعر</h3>
-      <div class="field"><label>اختر الخامة أو الخدمة</label><select id="cMat" onchange="runCalc()"></select></div>
-      <div class="field">
-        <label>طريقة إدخال المقاس</label>
-        <select id="cMode" onchange="toggleCalcMode()">
-          <option value="area">المساحة مباشرة (م²)</option>
-          <option value="dims">الطول × العرض (متر)</option>
-        </select>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
+        <h3>الحاسبة الهندسية للمقايسات (ERP)</h3>
+        <span class="ex-tag">للمسؤول فقط</span>
       </div>
-      <div id="boxArea" class="field"><label>المساحة (م²)</label><input id="cArea" type="number" min="0.1" step="0.5" value="10" oninput="runCalc()" /></div>
-      <div id="boxDims" class="grid-2" style="display:none;">
-        <div class="field"><label>الطول (م)</label><input id="cLen" type="number" min="0.1" step="0.1" value="4" oninput="runCalc()" /></div>
-        <div class="field"><label>العرض (م)</label><input id="cWid" type="number" min="0.1" step="0.1" value="2.5" oninput="runCalc()" /></div>
-      </div>
+
       <div class="grid-2 stack-sm">
-        <div class="field"><label>الهالك (%)</label><input id="cWaste" type="number" min="0" max="50" value="5" oninput="runCalc()" /></div>
-        <div class="field"><label>نقل وإضافات (ج)</label><input id="cExtra" type="number" min="0" value="0" oninput="runCalc()" /></div>
+        <div class="field"><label>اسم البند / المكان (اختياري)</label><input id="cLabel" type="text" placeholder="مثال: مطبخ، سلم، مدخل" /></div>
+        <div class="field"><label>اختر الخامة</label><select id="cMat" onchange="syncMatCost(); runCalc()"></select></div>
       </div>
-      <div class="field"><label>خصم خاص (%)</label><input id="cDisc" type="number" min="0" max="50" value="0" oninput="runCalc()" /></div>
+
+      <div class="grid-2 stack-sm">
+        <div class="field">
+          <label>طريقة إدخال المقاس</label>
+          <select id="cMode" onchange="toggleCalcMode()">
+            <option value="area">المساحة مباشرة (م²)</option>
+            <option value="dims">الطول × العرض × العدد</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>نوع التنفيذ (المصنعية)</label>
+          <select id="cLaborType" onchange="runCalc()">
+            <option value="0">توريد فقط (0 ج/م)</option>
+            <option value="250" selected>توريد وتركيب (+250 ج/م)</option>
+            <option value="350">توريد وتركيب ونقل (+350 ج/م)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="boxArea" class="field"><label>المساحة الصافية (م²)</label><input id="cArea" type="number" min="0" step="0.01" value="10" oninput="runCalc()" /></div>
+      <div id="boxDims" class="c-row-3" style="display:none; margin-bottom:10px;">
+        <div class="field" style="margin:0;"><label>الطول (م)</label><input id="cLen" type="number" min="0" step="0.01" value="4" oninput="runCalc()" /></div>
+        <div class="field" style="margin:0;"><label>العرض (م)</label><input id="cWid" type="number" min="0" step="0.01" value="2.5" oninput="runCalc()" /></div>
+        <div class="field" style="margin:0;"><label>العدد / القطع</label><input id="cQty" type="number" min="1" step="1" value="1" oninput="runCalc()" /></div>
+      </div>
+
+      <div class="c-row-3">
+        <div class="field"><label>الهالك (%)</label><input id="cWaste" type="number" min="0" max="50" step="0.5" value="5" oninput="runCalc()" /></div>
+        <div class="field"><label>إضافات وتشطيب (ج)</label><input id="cExtra" type="number" min="0" step="10" value="0" oninput="runCalc()" /></div>
+        <div class="field"><label>خصم (%)</label><input id="cDisc" type="number" min="0" max="50" step="0.5" value="0" oninput="runCalc()" /></div>
+      </div>
+
+      <div class="grid-2 stack-sm no-print">
+        <div class="field"><label>سعر التكلفة السري (ج/م)</label><input id="cCost" type="number" min="0" step="10" value="0" oninput="runCalc()" /></div>
+        <div class="field"><label>نسبة العربون (%)</label><input id="cDepPct" type="number" min="0" max="100" step="5" value="50" oninput="runCalc()" /></div>
+      </div>
+
+      <div class="grid-2 stack-sm no-print" style="margin-bottom:10px;">
+        <button class="btn btn-gold" onclick="addCalcItem()">+ إضافة البند للمقايسة</button>
+        <button class="btn btn-outline" onclick="clearCalcItems()">تفريغ المقايسة</button>
+      </div>
+
+      <div id="calcItemsBox" style="margin-bottom:10px;"></div>
+
       <div class="calc-total">
-        <div style="font-size:12px; color:#cbd5e1;">إجمالي عرض السعر التقديري</div>
+        <div style="font-size:12px; color:#cbd5e1;" id="cTotalLabel">إجمالي عرض السعر التقديري</div>
         <div class="val" id="cTotal">0 ج</div>
         <div class="calc-break" id="cBreak"></div>
+        <div class="c-dep-grid">
+          <div>العربون عند التعاقد<strong id="cDepAmt">0 ج</strong></div>
+          <div>المتبقي عند التسليم<strong id="cRemAmt">0 ج</strong></div>
+        </div>
       </div>
+
+      <div class="c-profit-box no-print" id="cProfitBox">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span>🔒 صافي الربح السري (لا يظهر للعميل):</span>
+          <strong id="cProfitVal">0 ج (0%)</strong>
+        </div>
+        <div class="sub" id="cCostBreak" style="margin-top:4px;">إجمالي التكلفة التقديرية: 0 ج</div>
+      </div>
+
       <div class="grid-2 stack-sm no-print" style="margin-top:12px;">
-        <button class="btn btn-wa" onclick="sendQuoteWa()">إرسال عرض السعر واتساب</button>
-        <button class="btn btn-outline" onclick="window.print()">طباعة PDF</button>
+        <button class="btn btn-wa" onclick="sendQuoteWa()">إرسال المقايسة واتساب</button>
+        <button class="btn btn-outline" onclick="window.print()">طباعة PDF رسمي</button>
       </div>
-      <button class="btn btn-gold btn-full no-print" style="margin-top:8px;" onclick="saveQuoteRequest()">حجز معاينة وحفظ عرض السعر برقم مرجعي</button>
+      <button class="btn btn-gold btn-full no-print" style="margin-top:8px;" onclick="saveQuoteRequest()">حفظ المقايسة في قاعدة البيانات (CRM)</button>
       <div id="quoteResult" class="sub" style="text-align:center;margin-top:8px;font-weight:800;color:var(--gold-dark);"></div>
-      <div style="display:none;">
-      </div>
     </div>
   </section>
 
@@ -1036,33 +1111,135 @@
     document.getElementById("boxDims").style.display = m === "dims" ? "grid" : "none";
     runCalc();
   }
-  function runCalc() {
-    const sel = document.getElementById("cMat");
-    if (!sel) return;
+  let quoteItems = [];
+
+  function syncMatCost() {
     const mats = (state.materials && state.materials.length) ? state.materials : DEFAULT_STATE.materials;
-    if (!sel.options.length) {
+    const idx = Number(document.getElementById("cMat")?.value) || 0;
+    const mat = mats[idx] || mats[0];
+    const costEl = document.getElementById("cCost");
+    if (costEl && mat) {
+      costEl.value = Math.round((Number(mat.price) || 0) * 0.78);
+    }
+  }
+
+  function readCurrentCalcLine() {
+    const sel = document.getElementById("cMat");
+    const mats = (state.materials && state.materials.length) ? state.materials : DEFAULT_STATE.materials;
+    if (sel && !sel.options.length) {
       sel.innerHTML = mats.map((m, i) => `<option value="${i}">${m.name} (${Number(m.price || 0).toLocaleString("ar-EG")} ج/م)</option>`).join("");
     }
-    const idx = Number(sel.value) || 0;
+    const idx = Number(sel?.value) || 0;
     const mat = mats[idx] || mats[0] || { name: "رخام", price: 1450 };
-    const pricePerM = Number(mat.price) || 0;
+    const unitPrice = Number(mat.price) || 0;
+    const laborPerM = Number(document.getElementById("cLaborType")?.value) || 0;
     const mode = document.getElementById("cMode")?.value || "area";
+    const qty = Math.max(1, parseInt(document.getElementById("cQty")?.value) || 1);
     const area = mode === "area"
       ? Math.max(0, parseFloat(document.getElementById("cArea")?.value) || 0)
-      : Math.max(0, (parseFloat(document.getElementById("cLen")?.value) || 0) * (parseFloat(document.getElementById("cWid")?.value) || 0));
+      : Math.max(0, (parseFloat(document.getElementById("cLen")?.value) || 0) * (parseFloat(document.getElementById("cWid")?.value) || 0) * qty);
     const waste = Math.max(0, parseFloat(document.getElementById("cWaste")?.value) || 0);
     const extra = Math.max(0, parseFloat(document.getElementById("cExtra")?.value) || 0);
     const disc = Math.max(0, Math.min(100, parseFloat(document.getElementById("cDisc")?.value) || 0));
     const effArea = area * (1 + waste / 100);
-    const subtotal = effArea * pricePerM + extra;
-    const total = Math.max(0, subtotal * (1 - disc / 100));
-    const totEl = document.getElementById("cTotal");
-    const brkEl = document.getElementById("cBreak");
-    if (totEl) totEl.textContent = Math.round(total).toLocaleString("ar-EG") + " ج";
-    if (brkEl) brkEl.innerHTML = `الخامة: ${mat.name} | الصافي: ${area.toFixed(2)} م² | بالهالك (${waste}%): ${effArea.toFixed(2)} م²<br/>سعر المتر: ${pricePerM.toLocaleString("ar-EG")} ج | إضافات: ${extra} ج | خصم: ${disc}%`;
+    const saleGross = effArea * (unitPrice + laborPerM) + extra;
+    const saleNet = Math.max(0, saleGross * (1 - disc / 100));
+    const costPerM = Math.max(0, parseFloat(document.getElementById("cCost")?.value) || 0);
+    const totalCost = effArea * (costPerM + laborPerM * 0.7) + extra * 0.8;
+    const label = (document.getElementById("cLabel")?.value || "").trim() || mat.name;
+    return { label, matName: mat.name, area, waste, effArea, unitPrice, laborPerM, extra, disc, saleNet, totalCost };
   }
+
+  function addCalcItem() {
+    const line = readCurrentCalcLine();
+    if (line.area <= 0) return toast("أدخل المساحة أو المقاسات أولاً");
+    quoteItems.push(line);
+    renderCalcItems();
+    runCalc();
+    toast("تمت إضافة البند للمقايسة ✓");
+  }
+
+  function removeCalcItem(i) {
+    quoteItems.splice(i, 1);
+    renderCalcItems();
+    runCalc();
+  }
+
+  function clearCalcItems() {
+    quoteItems = [];
+    renderCalcItems();
+    runCalc();
+    toast("تم تفريغ بنود المقايسة");
+  }
+
+  function renderCalcItems() {
+    const box = document.getElementById("calcItemsBox");
+    if (!box) return;
+    if (!quoteItems.length) { box.innerHTML = ""; return; }
+    box.innerHTML = quoteItems.map((it, i) => `
+      <div class="c-item-card">
+        <div>
+          <strong>${it.label} (${it.matName})</strong>
+          <div class="meta">الصافي: ${it.area.toFixed(2)} م² | بالهالك (${it.waste}%): ${it.effArea.toFixed(2)} م² | الإجمالي: ${Math.round(it.saleNet).toLocaleString("ar-EG")} ج</div>
+        </div>
+        <button class="btn btn-danger btn-sm no-print" onclick="removeCalcItem(${i})">حذف</button>
+      </div>
+    `).join("");
+  }
+
+  function runCalc() {
+    const cur = readCurrentCalcLine();
+    const depPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("cDepPct")?.value) || 0));
+    const list = quoteItems.length ? quoteItems : [cur];
+    const totalSale = list.reduce((a, b) => a + b.saleNet, 0);
+    const totalCost = list.reduce((a, b) => a + b.totalCost, 0);
+    const totalArea = list.reduce((a, b) => a + b.area, 0);
+    const totalEff = list.reduce((a, b) => a + b.effArea, 0);
+    const profit = totalSale - totalCost;
+    const margin = totalSale > 0 ? (profit / totalSale) * 100 : 0;
+    const depAmt = totalSale * (depPct / 100);
+    const remAmt = totalSale - depAmt;
+
+    const lblEl = document.getElementById("cTotalLabel");
+    if (lblEl) lblEl.textContent = quoteItems.length ? `إجمالي المقايسة (${quoteItems.length} بنود)` : "إجمالي عرض السعر التقديري";
+    const totEl = document.getElementById("cTotal");
+    if (totEl) totEl.textContent = Math.round(totalSale).toLocaleString("ar-EG") + " ج";
+    const brkEl = document.getElementById("cBreak");
+    if (brkEl) {
+      brkEl.innerHTML = quoteItems.length
+        ? `إجمالي المساحة الصافية: ${totalArea.toFixed(2)} م² | بالهالك: ${totalEff.toFixed(2)} م²`
+        : `الخامة: ${cur.matName} | الصافي: ${cur.area.toFixed(2)} م² | بالهالك (${cur.waste}%): ${cur.effArea.toFixed(2)} م²<br/>المتر: ${cur.unitPrice.toLocaleString("ar-EG")} ج | المصنعية: ${cur.laborPerM} ج/م | إضافات: ${cur.extra} ج | خصم: ${cur.disc}%`;
+    }
+    const depEl = document.getElementById("cDepAmt");
+    const remEl = document.getElementById("cRemAmt");
+    if (depEl) depEl.textContent = `${Math.round(depAmt).toLocaleString("ar-EG")} ج (${depPct}%)`;
+    if (remEl) remEl.textContent = `${Math.round(remAmt).toLocaleString("ar-EG")} ج`;
+
+    const profEl = document.getElementById("cProfitVal");
+    const costBrk = document.getElementById("cCostBreak");
+    if (profEl) profEl.textContent = `${Math.round(profit).toLocaleString("ar-EG")} ج (${margin.toFixed(1)}%)`;
+    if (costBrk) costBrk.textContent = `إجمالي التكلفة التقديرية (خامة + مصنعية): ${Math.round(totalCost).toLocaleString("ar-EG")} ج`;
+  }
+
+  function buildQuoteText() {
+    const cur = readCurrentCalcLine();
+    const list = quoteItems.length ? quoteItems : [cur];
+    const totalSale = list.reduce((a, b) => a + b.saleNet, 0);
+    const depPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("cDepPct")?.value) || 0));
+    const depAmt = Math.round(totalSale * (depPct / 100));
+    const remAmt = Math.round(totalSale - depAmt);
+    const lines = list.map((it, i) => `${i + 1}. ${it.label} (${it.matName}) — ${it.area.toFixed(2)} م² (شامل الهالك ${it.effArea.toFixed(2)} م²) = ${Math.round(it.saleNet).toLocaleString("ar-EG")} ج`).join("
+");
+    return `عرض سعر رسمي من ${state.name}:
+${lines}
+
+الإجمالي: ${Math.round(totalSale).toLocaleString("ar-EG")} ج
+العربون (${depPct}%): ${depAmt.toLocaleString("ar-EG")} ج
+المتبقي عند التسليم: ${remAmt.toLocaleString("ar-EG")} ج`;
+  }
+
   function sendQuoteWa() {
-    window.open(`https://wa.me/${normWa(state.wa)}?text=${encodeURIComponent("عرض سعر من " + state.name + ":\n" + document.getElementById("cBreak").innerText + "\nالإجمالي: " + document.getElementById("cTotal").textContent)}`, "_blank");
+    window.open(`https://wa.me/${normWa(state.wa)}?text=${encodeURIComponent(buildQuoteText())}`, "_blank");
   }
   function unlockAdmin() {
     if (document.getElementById("pinInput").value.trim() === String(state.pin || "1234")) {
