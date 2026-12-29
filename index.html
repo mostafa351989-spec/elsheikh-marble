@@ -7,7 +7,160 @@
   <meta name="theme-color" content="#0b1318" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="images/avatar.jpg" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+
+  /* === V8: CALCULATOR STORAGE + FULL HOME CMS === */
+  function saveCalcStorage() {
+    try {
+      localStorage.setItem("elsheikh_calc_items", JSON.stringify(quoteItems || []));
+      state.savedQuoteItems = quoteItems || [];
+    } catch {}
+  }
+
+  function loadCalcStorage() {
+    try {
+      const local = JSON.parse(localStorage.getItem("elsheikh_calc_items") || "null");
+      if (Array.isArray(local) && local.length) {
+        quoteItems = local;
+      } else if (Array.isArray(state.savedQuoteItems) && state.savedQuoteItems.length) {
+        quoteItems = state.savedQuoteItems;
+      }
+      if (typeof renderCalcItems === "function") renderCalcItems();
+      if (typeof runCalc === "function") runCalc();
+    } catch {}
+  }
+
+  function applyHomeCms() {
+    const heroBox = document.querySelector(".ex-hero");
+    if (heroBox) {
+      heroBox.classList.remove("frame-none", "frame-gold", "frame-double", "frame-dark");
+      heroBox.classList.add(state.heroFrame || "frame-none");
+    }
+    const heroImg = document.querySelector(".ex-hero-media img");
+    if (heroImg && state.heroImage) heroImg.src = state.heroImage;
+    const tagEl = document.querySelector(".ex-hero-meta .ex-tag");
+    if (tagEl && state.heroTag) tagEl.textContent = state.heroTag;
+    const stEl = document.querySelector(".ex-statement p");
+    if (stEl && state.execStatement) stEl.textContent = state.execStatement;
+
+    const selFrame = document.getElementById("cmsHeroFrame");
+    if (selFrame) selFrame.value = state.heroFrame || "frame-none";
+    const inTag = document.getElementById("cmsHeroTag");
+    if (inTag) inTag.value = state.heroTag || "StoneAfrica 2026";
+    const inSt = document.getElementById("cmsStatement");
+    if (inSt) inSt.value = state.execStatement || (stEl ? stEl.textContent : "");
+
+    const blocks = Array.isArray(state.homeBlocks) ? state.homeBlocks : [];
+    const pubBox = document.getElementById("homeCustomBlocks");
+    if (pubBox) {
+      pubBox.innerHTML = blocks.map(b => `
+        <div class="cms-block ${b.frame || 'frame-gold'}">
+          ${b.img ? `<img src="${b.img}" alt="${b.title || ''}" onclick="openLb('${b.img}','${(b.title||'').replace(/'/g,'')}','${(b.tag||'').replace(/'/g,'')}')" style="cursor:pointer;" />` : ''}
+          <div class="cms-block-body">
+            ${b.tag ? `<span class="ex-tag" style="margin-bottom:6px;display:inline-block;">${b.tag}</span>` : ''}
+            ${b.title ? `<h4>${b.title}</h4>` : ''}
+            ${b.text ? `<p>${b.text}</p>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const admBox = document.getElementById("cmsBlocksAdminList");
+    if (admBox) {
+      admBox.innerHTML = blocks.length
+        ? blocks.map((b, i) => `
+            <div class="cms-item-row">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${b.img ? `<img src="${b.img}" alt="" />` : ''}
+                <div style="min-width:0;">
+                  <strong style="display:block;font-size:13px;">${b.title || 'عنصر بدون عنوان'}</strong>
+                  <span class="sub">${b.tag || ''} • ${b.frame || 'frame-gold'}</span>
+                </div>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="deleteHomeBlock(${i})">حذف</button>
+            </div>
+          `).join("")
+        : '<p class="sub">لا توجد إضافات حرة في الصفحة الرئيسية بعد.</p>';
+    }
+  }
+
+  async function saveHomeCms() {
+    state.heroFrame = document.getElementById("cmsHeroFrame")?.value || "frame-none";
+    state.heroTag = (document.getElementById("cmsHeroTag")?.value || "").trim() || "StoneAfrica 2026";
+    state.execStatement = (document.getElementById("cmsStatement")?.value || "").trim();
+    applyHomeCms();
+    await syncSave();
+    toast("تم حفظ تعديلات الصفحة الرئيسية أونلاين ✓");
+  }
+
+  async function uploadHeroImage(input) {
+    const f = input.files[0]; if (!f) return;
+    toast("جاري رفع صورة الهيرو...");
+    try {
+      const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      const path = `hero_${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
+      if (error) throw error;
+      state.heroImage = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      applyHomeCms(); await syncSave();
+      toast("تم تحديث صورة الهيرو الرئيسية أونلاين ✓");
+    } catch (e) {
+      try {
+        state.heroImage = await fileToDataUrl(f, 900);
+        applyHomeCms(); await syncSave();
+        toast("تم حفظ صورة الهيرو بنجاح ✓");
+      } catch {
+        toast("تعذر رفع صورة الهيرو");
+      }
+    } finally { input.value = ""; }
+  }
+
+  async function addHomeBlock() {
+    const title = (document.getElementById("cmsNewTitle")?.value || "").trim();
+    const tag = (document.getElementById("cmsNewTag")?.value || "").trim();
+    const text = (document.getElementById("cmsNewText")?.value || "").trim();
+    const frame = document.getElementById("cmsNewFrame")?.value || "frame-gold";
+    const f = document.getElementById("cmsNewFile")?.files[0];
+    if (!title && !text && !f) return toast("أضف عنوان أو نص أو صورة على الأقل");
+
+    const btn = document.getElementById("btnAddCmsBlock");
+    if (btn) { btn.disabled = true; btn.textContent = "جاري النشر..."; }
+    let img = "";
+    try {
+      if (f) {
+        try {
+          const ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+          const path = `cms_${Date.now()}.${ext}`;
+          const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, f, { upsert: true, contentType: f.type || "image/jpeg" });
+          if (error) throw error;
+          img = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+        } catch {
+          img = await fileToDataUrl(f, 820);
+        }
+      }
+      if (!Array.isArray(state.homeBlocks)) state.homeBlocks = [];
+      state.homeBlocks.unshift({ title, tag, text, frame, img });
+      document.getElementById("cmsNewTitle").value = "";
+      document.getElementById("cmsNewTag").value = "";
+      document.getElementById("cmsNewText").value = "";
+      document.getElementById("cmsNewFile").value = "";
+      applyHomeCms();
+      await syncSave();
+      toast("تم إضافة العنصر ونشره في الصفحة الرئيسية ✓");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "إضافة ونشر في الصفحة الرئيسية"; }
+    }
+  }
+
+  async function deleteHomeBlock(i) {
+    if (!Array.isArray(state.homeBlocks)) return;
+    state.homeBlocks.splice(i, 1);
+    applyHomeCms();
+    await syncSave();
+    toast("تم حذف العنصر من الصفحة الرئيسية");
+  }
+
+</script>
   <style>
     :root {
       --bg: #f4f0e8;
@@ -610,6 +763,27 @@
       .c-profit-box, .no-print { display: none !important; }
     }
 
+  
+    /* === V8 FULL HOME CMS & FRAMES === */
+    .frame-gold { border: 3px solid var(--gold) !important; box-shadow: 0 12px 28px rgba(212,175,55,.22) !important; }
+    .frame-double { border: 4px double var(--gold) !important; outline: 1px solid rgba(212,175,55,.4); outline-offset: 4px; }
+    .frame-dark { border: 3px solid #0b1318 !important; box-shadow: 0 14px 30px rgba(11,19,24,.28) !important; }
+    .frame-none { border: 1px solid var(--border) !important; }
+    .cms-block {
+      background: var(--surface); border-radius: 22px; overflow: hidden;
+      margin: 18px 0; box-shadow: var(--shadow);
+    }
+    .cms-block img { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+    .cms-block-body { padding: 16px; }
+    .cms-block-body h4 { font-size: 16px; font-weight: 900; margin-bottom: 6px; color: var(--ink); }
+    .cms-block-body p { font-size: 13px; color: var(--muted); line-height: 1.75; }
+    .cms-item-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px; background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px;
+    }
+    .cms-item-row img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+
   </style>
 </head>
 <body>
@@ -759,6 +933,8 @@
     </div>
 
     <!-- 10. Final Executive CTA -->
+    <div id="homeCustomBlocks" class="ex-section"></div>
+
     <div class="cta-strip">
       <h3>جاهز تبدأ مشروعك؟</h3>
       <p>تواصل مباشرة مع <strong style="color:#fff;">المعلم عبدالمنعم عبدالوهاب الشيخ</strong> لحجز معاينة أو طلب استشارة مجانية لمشروعك في أي محافظة بمصر.</p>
@@ -952,6 +1128,49 @@
         <button class="btn btn-danger btn-full" onclick="resetDefaults()">إعادة ضبط البيانات</button>
       </div>
     </div>
+  
+    <div class="card">
+      <h3>محرر الصفحة الرئيسية الكامل (صور • نصوص • إطارات)</h3>
+      <p class="sub" style="margin-bottom:10px;">تحكم كامل في صورة الهيرو، كلمة الإدارة، وإضافة كروت أو صور بإطارات مخصصة تظهر فوراً في الصفحة الرئيسية.</p>
+
+      <div class="field"><label>صورة الهيرو الرئيسية (أعلى الصفحة)</label><input type="file" accept="image/*" onchange="uploadHeroImage(this)" /></div>
+      <div class="grid-2 stack-sm">
+        <div class="field">
+          <label>إطار صورة الهيرو</label>
+          <select id="cmsHeroFrame" onchange="saveHomeCms()">
+            <option value="frame-none">إطار افتراضي ناعم</option>
+            <option value="frame-gold">إطار ذهبي فاخر</option>
+            <option value="frame-double">إطار ذهبي مزدوج</option>
+            <option value="frame-dark">إطار تنفيذي داكن</option>
+          </select>
+        </div>
+        <div class="field"><label>شارة الهيرو</label><input id="cmsHeroTag" type="text" placeholder="StoneAfrica 2026" /></div>
+      </div>
+      <div class="field"><label>كلمة الإدارة التنفيذية</label><textarea id="cmsStatement" rows="3" placeholder="اكتب كلمة المعلم عبدالمنعم..."></textarea></div>
+      <button class="btn btn-gold btn-full" onclick="saveHomeCms()">حفظ تعديلات الهيرو وكلمة الإدارة</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
+
+      <h4 style="font-size:14px; font-weight:900; margin-bottom:8px;">+ إضافة عنصر جديد للصفحة الرئيسية (صورة + عنوان + نص + إطار)</h4>
+      <div class="field"><label>عنوان العنصر / العرض</label><input id="cmsNewTitle" type="text" placeholder="مثال: تشطيب مدخل رخام جلالة فص" /></div>
+      <div class="field"><label>التصنيف / سطر فرعي</label><input id="cmsNewTag" type="text" placeholder="مثال: أحدث الأعمال" /></div>
+      <div class="field"><label>الوصف أو النص المكتوب</label><textarea id="cmsNewText" rows="2" placeholder="اكتب أي تفاصيل تريد ظهورها..."></textarea></div>
+      <div class="grid-2 stack-sm">
+        <div class="field">
+          <label>شكل الإطار</label>
+          <select id="cmsNewFrame">
+            <option value="frame-gold">إطار ذهبي فاخر</option>
+            <option value="frame-double">إطار ذهبي مزدوج</option>
+            <option value="frame-dark">إطار داكن رسمي</option>
+            <option value="frame-none">بدون إطار بارز</option>
+          </select>
+        </div>
+        <div class="field"><label>صورة اختيارية</label><input id="cmsNewFile" type="file" accept="image/*" /></div>
+      </div>
+      <button class="btn btn-wa btn-full" id="btnAddCmsBlock" onclick="addHomeBlock()">إضافة ونشر في الصفحة الرئيسية</button>
+      <div id="cmsBlocksAdminList" style="margin-top:12px;"></div>
+    </div>
+
   </section>
 </main>
 
@@ -1154,21 +1373,27 @@
     const line = readCurrentCalcLine();
     if (line.area <= 0) return toast("أدخل المساحة أو المقاسات أولاً");
     quoteItems.push(line);
+    saveCalcStorage();
     renderCalcItems();
     runCalc();
-    toast("تمت إضافة البند للمقايسة ✓");
+    syncSave();
+    toast("تمت إضافة وحفظ البند للمقايسة ✓");
   }
 
   function removeCalcItem(i) {
     quoteItems.splice(i, 1);
+    saveCalcStorage();
     renderCalcItems();
     runCalc();
+    syncSave();
   }
 
   function clearCalcItems() {
     quoteItems = [];
+    saveCalcStorage();
     renderCalcItems();
     runCalc();
+    syncSave();
     toast("تم تفريغ بنود المقايسة");
   }
 
@@ -1619,6 +1844,8 @@
   const __origRender = render;
   render = function(){ __origRender(); renderHomeInteractive(); };
   render();
+  applyHomeCms();
+  loadCalcStorage();
   loadRemote();
 </script>
 </body>
