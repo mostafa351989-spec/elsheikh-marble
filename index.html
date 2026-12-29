@@ -160,6 +160,88 @@
     toast("تم حذف العنصر من الصفحة الرئيسية");
   }
 
+
+
+  /* === V9 INTERACTIVE SHOWCASE JS (ISOLATED) === */
+  const v9State = { place: "kitchen", mood: "dark", budget: "mid" };
+
+  function v9SlideBA(val) {
+    const pct = Math.max(5, Math.min(95, Number(val) || 50));
+    const wrap = document.getElementById("v9BaBeforeWrap");
+    const knob = document.getElementById("v9BaKnob");
+    const box = document.getElementById("v9BaBox");
+    const bImg = document.getElementById("v9BaBefore");
+    if (wrap) wrap.style.width = pct + "%";
+    if (knob) knob.style.left = pct + "%";
+    if (bImg && box) bImg.style.width = box.clientWidth + "px";
+  }
+
+  function v9InitBA() {
+    const box = document.getElementById("v9BaBox");
+    const bImg = document.getElementById("v9BaBefore");
+    const aImg = document.getElementById("v9BaAfter");
+    if (aImg && typeof state !== "undefined" && state.heroImage) {
+      aImg.src = state.heroImage;
+      if (bImg) bImg.src = state.heroImage;
+    }
+    if (bImg && box) bImg.style.width = box.clientWidth + "px";
+    v9SlideBA(document.getElementById("v9BaRange")?.value || 50);
+  }
+
+  function v9Pick(group, val, btn) {
+    v9State[group] = val;
+    document.querySelectorAll(`[data-v9-group="${group}"] .v9-chip`).forEach(c => c.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    v9UpdateRec();
+  }
+
+  function v9UpdateRec() {
+    const { place, mood, budget } = v9State;
+    let title = "جرانيت أسود أسواني", desc = "الأقوى للمطابخ والاستخدام الشاق بمظهر فخم.";
+    if (place === "outdoor" || mood === "tough") {
+      title = budget === "eco" ? "إنترلوك خرساني معالج" : "جرانيت أحمر أسواني / جندولا";
+      desc = "يتحمل الشمس والمطر والأحمال العالية في اللاندسكيب والمداخل.";
+    } else if (place === "stairs") {
+      title = mood === "light" ? "رخام جلالة فص" : "جرانيت جندولا / نيو حلايب";
+      desc = "مناسب للسلالم الداخلية والخارجية مع تشطيب آمن للانزلاق.";
+    } else if (place === "floor") {
+      title = mood === "light" ? (budget === "lux" ? "رخام تريستا بيج فاخر" : "رخام جلالة سادة") : "جرانيت أسود دبل بلاك";
+      desc = "يمنح المدخل والأرضية اتساعاً وفخامة تدوم لسنوات.";
+    } else if (mood === "light") {
+      title = "جرانيت فيردي / نيو حلايب فاتح";
+      desc = "عملي وسهل التنظيف ويمنح المطبخ إضاءة واتساعاً.";
+    }
+    const tEl = document.getElementById("v9RecTitle");
+    const dEl = document.getElementById("v9RecDesc");
+    if (tEl) tEl.textContent = title;
+    if (dEl) dEl.textContent = desc;
+  }
+
+  function v9SendPickWa() {
+    const title = document.getElementById("v9RecTitle")?.textContent || "خامة مقترحة";
+    const msg = `السلام عليكم، استخدمت مستشار اختيار الخامة بالموقع وأرغب في معاينة وسعر: ${title}`;
+    const phone = (typeof normWa === "function" && typeof state !== "undefined") ? normWa(state.wa) : "201000000000";
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+  }
+
+  function v9RunCounters() {
+    document.querySelectorAll(".v9-stat .num[data-v9-target]").forEach(el => {
+      const target = Number(el.dataset.v9Target) || 0;
+      const pre = el.dataset.v9Prefix || "";
+      const suf = el.dataset.v9Suffix || "";
+      let cur = 0;
+      const step = Math.max(1, Math.ceil(target / 24));
+      const iv = setInterval(() => {
+        cur = Math.min(target, cur + step);
+        el.textContent = pre + cur + suf;
+        if (cur >= target) clearInterval(iv);
+      }, 30);
+    });
+  }
+
+  window.addEventListener("load", () => { v9InitBA(); v9UpdateRec(); v9RunCounters(); });
+  window.addEventListener("resize", v9InitBA);
+
 </script>
   <style>
     :root {
@@ -784,6 +866,72 @@
     }
     .cms-item-row img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 
+  
+    /* === V9 INTERACTIVE SHOWCASE (ADDITIVE ONLY) === */
+    .v9-wrap { margin: 18px 0; display: grid; gap: 14px; }
+    .v9-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: linear-gradient(135deg, #0b1318, #16242d);
+      border: 1px solid rgba(212,175,55,.35);
+      border-radius: 18px; padding: 14px 10px; text-align: center;
+      box-shadow: 0 12px 26px rgba(11,19,24,.18);
+    }
+    @media (max-width: 520px) { .v9-stats { grid-template-columns: repeat(2, 1fr); } }
+    .v9-stat .num { font-size: 20px; font-weight: 900; color: var(--gold-soft, #f3d27a); line-height: 1.2; }
+    .v9-stat .lbl { font-size: 11px; color: #cbd5e1; margin-top: 3px; font-weight: 700; }
+
+    .v9-ba-card, .v9-picker-card {
+      background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+      border-radius: 20px; padding: 14px; box-shadow: var(--shadow, 0 8px 24px rgba(0,0,0,.06));
+    }
+    .v9-ba-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .v9-ba-head h4, .v9-picker-card h4 { font-size: 15px; font-weight: 900; color: var(--ink, #0f172a); margin: 0; }
+    .v9-ba-box {
+      position: relative; width: 100%; height: 240px; border-radius: 14px;
+      overflow: hidden; user-select: none; touch-action: none; border: 2px solid var(--gold, #d4af37);
+    }
+    .v9-ba-box img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;
+    }
+    .v9-ba-before-wrap {
+      position: absolute; inset: 0; width: 50%; overflow: hidden; z-index: 2;
+      border-left: 3px solid var(--gold, #d4af37);
+    }
+    .v9-ba-before-wrap img { width: 100vw; max-width: none; filter: grayscale(100%) contrast(0.95) brightness(0.75); }
+    .v9-ba-tag {
+      position: absolute; top: 10px; z-index: 3; font-size: 11px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px; background: rgba(11,19,24,.78); color: #fff;
+    }
+    .v9-ba-tag.before { right: 10px; }
+    .v9-ba-tag.after { left: 10px; background: rgba(212,175,55,.92); color: #0b1318; }
+    .v9-ba-range {
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 4; cursor: ew-resize; margin: 0;
+    }
+    .v9-ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%; background: var(--gold, #d4af37);
+      color: #0b1318; font-weight: 900; font-size: 14px; display: grid; place-items: center;
+      z-index: 3; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    }
+
+    .v9-step-lbl { font-size: 12px; font-weight: 800; color: var(--muted, #64748b); margin: 10px 0 6px; }
+    .v9-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .v9-chip {
+      border: 1px solid var(--border, #cbd5e1); background: var(--surface-2, #f8fafc);
+      color: var(--ink, #0f172a); border-radius: 999px; padding: 6px 12px;
+      font-size: 12px; font-weight: 800; cursor: pointer; transition: .15s;
+    }
+    .v9-chip.active {
+      background: linear-gradient(135deg, #d4af37, #b88a1e); color: #0b1318; border-color: #b88a1e;
+    }
+    .v9-result {
+      margin-top: 12px; padding: 12px; border-radius: 14px;
+      background: rgba(212,175,55,.09); border: 1px dashed rgba(212,175,55,.65);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .v9-result strong { font-size: 14px; color: var(--ink, #0f172a); display: block; }
+    .v9-result span { font-size: 11.5px; color: var(--muted, #475569); }
+
   </style>
 </head>
 <body>
@@ -933,6 +1081,66 @@
     </div>
 
     <!-- 10. Final Executive CTA -->
+    
+    <div id="v9Showcase" class="v9-wrap ex-section">
+      <!-- 1. عدادات الثقة والإنجازات -->
+      <div class="v9-stats">
+        <div class="v9-stat"><div class="num" data-v9-target="15" data-v9-prefix="+">+15</div><div class="lbl">سنة خبرة</div></div>
+        <div class="v9-stat"><div class="num" data-v9-target="400" data-v9-prefix="+">+400</div><div class="lbl">مشروع منفذ</div></div>
+        <div class="v9-stat"><div class="num" data-v9-target="100" data-v9-suffix="%">100%</div><div class="lbl">التزام بالمواعيد</div></div>
+        <div class="v9-stat"><div class="num">مجانية</div><div class="lbl">معاينة ورفع مقاس</div></div>
+      </div>
+
+      <!-- 2. مقارنة قبل / بعد التفاعلية بالسحب -->
+      <div class="v9-ba-card">
+        <div class="v9-ba-head">
+          <h4>مقارنة التنفيذ (قبل / بعد)</h4>
+          <span class="ex-tag">اسحب الشريط يميناً ويساراً</span>
+        </div>
+        <div class="v9-ba-box" id="v9BaBox">
+          <img id="v9BaAfter" src="work1.jpg" alt="بعد التشطيب" />
+          <div class="v9-ba-before-wrap" id="v9BaBeforeWrap">
+            <img id="v9BaBefore" src="work1.jpg" alt="قبل التشطيب" />
+          </div>
+          <span class="v9-ba-tag before">قبل التشطيب</span>
+          <span class="v9-ba-tag after">بعد التشطيب</span>
+          <div class="v9-ba-knob" id="v9BaKnob">⇄</div>
+          <input class="v9-ba-range" id="v9BaRange" type="range" min="5" max="95" value="50" oninput="v9SlideBA(this.value)" />
+        </div>
+      </div>
+
+      <!-- 3. مستشار اختيار الخامة السريع في 3 ضغطات -->
+      <div class="v9-picker-card">
+        <h4>مستشار اختيار الخامة السريع (في 3 ضغطات)</h4>
+        <div class="v9-step-lbl">1) المكان:</div>
+        <div class="v9-chips" data-v9-group="place">
+          <button type="button" class="v9-chip active" onclick="v9Pick('place','kitchen',this)">مطبخ</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('place','stairs',this)">سلم</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('place','floor',this)">أرضية ومدخل</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('place','outdoor',this)">لاندسكيب وإنترلوك</button>
+        </div>
+        <div class="v9-step-lbl">2) الطابع العام:</div>
+        <div class="v9-chips" data-v9-group="mood">
+          <button type="button" class="v9-chip active" onclick="v9Pick('mood','dark',this)">داكن وفخم</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('mood','light',this)">فاتح وهادي</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('mood','tough',this)">مقاوم للشمس والمطر</button>
+        </div>
+        <div class="v9-step-lbl">3) الميزانية:</div>
+        <div class="v9-chips" data-v9-group="budget">
+          <button type="button" class="v9-chip active" onclick="v9Pick('budget','mid',this)">متوسطة</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('budget','eco',this)">اقتصادية</button>
+          <button type="button" class="v9-chip" onclick="v9Pick('budget','lux',this)">فاخرة</button>
+        </div>
+        <div class="v9-result" id="v9PickResult">
+          <div>
+            <strong id="v9RecTitle">جرانيت أسود أسواني</strong>
+            <span id="v9RecDesc">الأقوى للمطابخ والاستخدام الشاق بمظهر فخم.</span>
+          </div>
+          <button type="button" class="btn btn-wa btn-sm" onclick="v9SendPickWa()">اطلب معاينة واتساب</button>
+        </div>
+      </div>
+    </div>
+
     <div id="homeCustomBlocks" class="ex-section"></div>
 
     <div class="cta-strip">
