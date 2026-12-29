@@ -483,6 +483,103 @@
       border-radius: 20px; padding: 24px 16px; text-align: center; box-shadow: var(--shadow);
     }
 
+  
+    /* === V6 EXECUTIVE LONG-SCROLL (CLEAN IMAGE FIRST) === */
+    main { max-width: 860px; padding: 14px 14px 40px; }
+    .ex-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(11,19,24,.10);
+      margin-bottom: 22px;
+    }
+    .ex-hero-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+      overflow: hidden;
+      background: #0b1318;
+      position: relative;
+    }
+    .ex-hero-media img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .ex-hero-bar {
+      padding: 20px 18px 22px;
+      border-top: 3px solid var(--gold);
+    }
+    .ex-hero-meta {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ex-tag {
+      font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+      background: rgba(212,175,55,.14); color: var(--gold-dark);
+      border: 1px solid rgba(212,175,55,.4);
+    }
+    body.dark .ex-tag { color: var(--gold-soft); }
+    .ex-hero-bar h2 {
+      font-size: 22px; font-weight: 900; line-height: 1.4;
+      color: var(--ink); margin-bottom: 8px;
+    }
+    .ex-hero-bar p {
+      font-size: 13.5px; color: var(--muted); line-height: 1.8; margin-bottom: 16px;
+    }
+    .ex-section { margin: 28px 0; }
+    .ex-sec-title {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin: 0 2px 14px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ex-sec-title h3 { font-size: 17.5px; font-weight: 900; color: var(--ink); }
+    .ex-sec-title span { font-size: 11.5px; color: var(--gold-dark); font-weight: 700; }
+    body.dark .ex-sec-title span { color: var(--gold-soft); }
+
+    /* Clean Showcase Cards (NO text covering images) */
+    .ex-work-grid {
+      display: grid; grid-template-columns: 1fr; gap: 16px;
+    }
+    @media (min-width: 620px) { .ex-work-grid { grid-template-columns: 1fr 1fr; } }
+    .ex-work-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden; box-shadow: var(--shadow);
+      cursor: pointer; transition: transform .18s;
+    }
+    .ex-work-card:active { transform: scale(.985); }
+    .ex-work-card .img-box {
+      width: 100%; aspect-ratio: 16 / 10; background: #142129; overflow: hidden;
+    }
+    .ex-work-card .img-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ex-work-card .cap { padding: 13px 14px; }
+    .ex-work-card .cap span {
+      display: block; font-size: 10.5px; font-weight: 800; color: var(--gold-dark); margin-bottom: 3px;
+    }
+    body.dark .ex-work-card .cap span { color: var(--gold-soft); }
+    .ex-work-card .cap strong { font-size: 14px; font-weight: 900; color: var(--ink); line-height: 1.45; }
+
+    /* Executive Statement */
+    .ex-statement {
+      background: linear-gradient(150deg, #0b1318, #192b36);
+      border: 1px solid rgba(212,175,55,.45); border-radius: 24px;
+      padding: 22px 18px; color: #fff; box-shadow: 0 18px 40px rgba(11,19,24,.22);
+    }
+    .ex-st-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .ex-st-av {
+      width: 72px; height: 72px; border-radius: 18px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid var(--gold);
+    }
+    .ex-st-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ex-st-head h4 { font-size: 15.5px; font-weight: 900; color: var(--gold-soft); margin-bottom: 3px; }
+    .ex-st-head span { font-size: 12px; color: #cbd5e1; }
+    .ex-statement p {
+      font-size: 13px; color: #e2e8f0; line-height: 1.85;
+      border-right: 3px solid var(--gold); padding-right: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -503,16 +600,18 @@
 <main>
   <!-- الرئيسية -->
   <section id="tab-home" class="tab-pane active">
-    <div class="p-hero">
-      <div class="p-hero-bg"></div>
-      <div class="p-hero-shade"></div>
-      <div class="p-hero-body">
-        <div class="pill-row">
-          <span class="pill">StoneAfrica 2026</span>
-          <span class="pill"><span class="p-live-dot"></span><span id="syncBadge">متصل أونلاين</span></span>
+    <!-- 1. Clean Full Image Hero (NO overlay text covering the photo) -->
+    <div class="ex-hero">
+      <div class="ex-hero-media">
+        <img src="images/stone_africa_2.jpg" alt="مؤسسة أولاد الشيخ - StoneAfrica 2026" />
+      </div>
+      <div class="ex-hero-bar">
+        <div class="ex-hero-meta">
+          <span class="ex-tag">StoneAfrica 2026</span>
+          <span class="ex-tag"><span class="p-live-dot"></span><span id="syncBadge">متصل أونلاين</span></span>
         </div>
         <h2 id="heroName">مؤسسة أولاد الشيخ للتشطيبات والمقاولات العامة</h2>
-        <p id="heroDesc">هندسة الفخامة في الرخام والجرانيت واللاندسكيب والإنترلوك — تصميم وتنفيذ وتسليم مفتاح بمعايير المعارض الدولية في جميع محافظات مصر.</p>
+        <p id="heroDesc">توريد وتركيب أجود أنواع الرخام والجرانيت، وتنفيذ أعمال اللاندسكيب والإنترلوك والتشطيبات المتكاملة بتسليم مفتاح في جميع محافظات مصر.</p>
         <div class="grid-2">
           <a id="btnCall" href="tel:01003510629" class="btn btn-gold">اتصال مباشر</a>
           <a id="btnWa" href="https://wa.me/201003510629" target="_blank" class="btn btn-wa">تواصل واتساب</a>
@@ -520,71 +619,124 @@
       </div>
     </div>
 
-    <div class="p-dock">
-      <a class="p-dock-btn" href="https://wa.me/201003510629?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%85%D8%B9%D8%A7%D9%8A%D9%86%D8%A9%20%D9%88%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1" target="_blank">
+    <!-- 2. Executive Numbers -->
+    <div class="p-stats" style="margin-bottom:24px;">
+      <div class="p-stat"><strong data-count="27">27</strong><span>محافظة تغطية</span></div>
+      <div class="p-stat"><strong data-count="8">+8</strong><span>أعمال موثّقة بالصور</span></div>
+      <div class="p-stat"><strong data-count="100">100</strong><span>% جودة والتزام</span></div>
+    </div>
+
+    <!-- 3. Quick Action Dock -->
+    <div class="p-dock" style="margin-bottom:24px;">
+      <a class="p-dock-btn" href="https://wa.me/201003510629?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AD%D8%AC%D8%B2%20%D9%85%D8%B9%D8%A7%D9%8A%D9%86%D8%A9" target="_blank">
         <div class="p-dock-ic">📅</div><span>حجز معاينة</span>
       </a>
-      <button class="p-dock-btn" onclick="switchTab('settings', document.querySelectorAll('nav.bottom button')[3])">
-        <div class="p-dock-ic">🔐</div><span>دخول الإدارة</span>
-      </button>
       <button class="p-dock-btn" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">
-        <div class="p-dock-ic">🏛️</div><span>المعرض</span>
+        <div class="p-dock-ic">🏛️</div><span>المعرض الكامل</span>
       </button>
       <a class="p-dock-btn" href="tel:01003510629">
         <div class="p-dock-ic">📞</div><span>اتصال سريع</span>
       </a>
+      <button class="p-dock-btn" onclick="switchTab('settings', document.querySelectorAll('nav.bottom button')[3])">
+        <div class="p-dock-ic">🔐</div><span>الإدارة</span>
+      </button>
     </div>
 
-    <div class="p-stats">
-      <div class="p-stat"><strong data-count="27">0</strong><span>محافظة تغطية</span></div>
-      <div class="p-stat"><strong data-count="8">0</strong><span>مشاريع موثّقة</span></div>
-      <div class="p-stat"><strong data-count="100">0</strong><span>% جودة وتسليم</span></div>
+    <!-- 4. Executive Statement -->
+    <div class="ex-section">
+      <div class="ex-statement">
+        <div class="ex-st-head">
+          <div class="ex-st-av"><img id="execAv" src="images/avatar.jpg" alt="المعلم عبدالمنعم عبدالوهاب الشيخ" /></div>
+          <div>
+            <h4 id="infoOwner">المعلم عبدالمنعم عبدالوهاب الشيخ</h4>
+            <span>الإدارة التنفيذية • <strong id="infoPhone" style="color:#fff;">01003510629</strong></span>
+          </div>
+        </div>
+        <p>«نلتزم في مؤسسة أولاد الشيخ بتقديم شغل يعيش العمر — من اختيار الخامة من المصدر والرفع الهندسي الدقيق للمقاسات، وحتى التركيب والتشطيب النهائي وتسليم المفتاح في جميع محافظات مصر.»</p>
+      </div>
     </div>
 
-    <div class="sec-head">
-      <h3>مستكشف التخصصات التفاعلي</h3>
-      <span class="sub">اختر التخصص باللمس</span>
-    </div>
-    <div class="p-svc-tabs" id="svcTabs">
-      <button class="p-svc-tab active" onclick="selectSvc(0, this)">StoneAfrica 2026</button>
-      <button class="p-svc-tab" onclick="selectSvc(1, this)">لاندسكيب وإنترلوك</button>
-      <button class="p-svc-tab" onclick="selectSvc(2, this)">رخام وجرانيت</button>
-      <button class="p-svc-tab" onclick="selectSvc(3, this)">مقاولات وتشطيبات</button>
-    </div>
-    <div class="p-svc-stage" id="svcStage" style="margin-bottom:14px;">
-      <img id="svcImg" src="images/stone_africa_2.jpg" alt="" />
-      <div class="p-svc-info">
-        <span class="tag" id="svcTag">مشاركات ومعارض دولية</span>
-        <h4 id="svcTitle">تغطية وحضور StoneAfrica 2026</h4>
-        <p id="svcDesc">متابعة أحدث خامات الرخام والجرانيت العالمية وتقنيات القص والتشطيب لتقديم أفضل جودة لعملائنا.</p>
-        <div class="grid-2">
-          <button class="btn btn-gold btn-sm" onclick="jumpToCalcBySvc()">احسب تكلفة التخصص</button>
-          <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">عرض صور القسم</button>
+    <!-- 5. Clean Large Showcase Grid (NO overlay text covering photos) -->
+    <div class="ex-section">
+      <div class="ex-sec-title">
+        <h3>مختارات من أعمالنا</h3>
+        <span style="cursor:pointer;" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">عرض المعرض ←</span>
+      </div>
+      <div class="ex-work-grid">
+        <div class="ex-work-card" onclick="openLb('images/interlock_design.jpg','تصميم إنترلوك ولاندسكيب متكامل','لاندسكيب وإنترلوك')">
+          <div class="img-box"><img src="images/interlock_design.jpg" loading="lazy" alt="" /></div>
+          <div class="cap"><span>لاندسكيب وإنترلوك</span><strong>تصميم وتنفيذ إنترلوك وممرات حدائق متكاملة</strong></div>
+        </div>
+        <div class="ex-work-card" onclick="openLb('images/interlock_plan.jpg','مخطط مقاسات الإنترلوك والممرات','هندسة وتخطيط')">
+          <div class="img-box"><img src="images/interlock_plan.jpg" loading="lazy" alt="" /></div>
+          <div class="cap"><span>هندسة وتخطيط</span><strong>رفع مقاسات ومخططات دقيقة قبل التنفيذ</strong></div>
+        </div>
+        <div class="ex-work-card" onclick="openLb('images/landscape.jpg','تنفيذ لاندسكيب وأحواض وممرات رخام','لاندسكيب وإنترلوك')">
+          <div class="img-box"><img src="images/landscape.jpg" loading="lazy" alt="" /></div>
+          <div class="cap"><span>أعمال منفّذة</span><strong>أحواض وممرات رخام وإنترلوك بتشطيب عالٍ</strong></div>
+        </div>
+        <div class="ex-work-card" onclick="openLb('images/stone_africa_1.jpg','تغطية معرض StoneAfrica 2026','معارض دولية')">
+          <div class="img-box"><img src="images/stone_africa_1.jpg" loading="lazy" alt="" /></div>
+          <div class="cap"><span>StoneAfrica 2026</span><strong>متابعة أحدث خامات الرخام والجرانيت العالمية</strong></div>
         </div>
       </div>
     </div>
 
-    <div class="sec-head">
-      <h3>أبرز الأعمال بالصور</h3>
-      <button class="sec-link" onclick="switchTab('portfolio', document.querySelectorAll('nav.bottom button')[1])">عرض الكل ←</button>
-    </div>
-    <div id="featuredSlider" class="h-scroll"></div>
-
-    <div class="sec-head">
-      <h3>خاماتنا الجاهزة للحساب الفوري</h3>
-      <span class="sub">اضغط للانتقال للحاسبة</span>
-    </div>
-    <div id="homeMatStrip" class="p-mat-strip"></div>
-
-    <div class="sec-head"><h3>العروض والإعلانات</h3></div>
-    <div id="homeAds" style="margin-bottom:14px;"></div>
-
-    <div class="p-exec">
-      <div class="p-exec-av"><img id="execAv" src="images/avatar.jpg" alt="المعلم عبدالمنعم" /></div>
-      <div>
-        <h4 id="infoOwner">المعلم عبدالمنعم عبدالوهاب الشيخ</h4>
-        <p>إدارة تنفيذية مباشرة • الهاتف: <strong id="infoPhone" style="color:#fff;">01003510629</strong><br/>نطاق العمل: <span id="infoAddress">جميع محافظات مصر</span></p>
+    <!-- 6. Why Choose Us -->
+    <div class="ex-section">
+      <div class="ex-sec-title">
+        <h3>لماذا مؤسسة أولاد الشيخ؟</h3>
+        <span>معايير الجودة</span>
       </div>
+      <div class="why-grid">
+        <div class="why-card"><div class="why-ic">💎</div><strong>خامات فرز أول</strong><span>رخام وجرانيت مصري ومستورد مختار بعناية من المحاجر والمعارض</span></div>
+        <div class="why-card"><div class="why-ic">📐</div><strong>دقة هندسية</strong><span>رفع مقاسات ومخططات دقيقة قبل القص والتركيب لمنع أي هالك</span></div>
+        <div class="why-card"><div class="why-ic">⏱️</div><strong>التزام بالمواعيد</strong><span>جدول تنفيذ واضح وتسليم مفتاح حسب الاتفاق دون تأخير</span></div>
+        <div class="why-card"><div class="why-ic">🚚</div><strong>تغطية شاملة</strong><span>توريد وتركيب وتشطيبات متكاملة في جميع محافظات مصر</span></div>
+      </div>
+    </div>
+
+    <!-- 7. Materials Strip (Clean & Spacious) -->
+    <div class="ex-section">
+      <div class="ex-sec-title">
+        <h3>خامات الرخام والجرانيت</h3>
+        <span>متاحة للتوريد والتركيب</span>
+      </div>
+      <div id="homeMatStrip" class="p-mat-strip"></div>
+    </div>
+
+    <!-- 8. Timeline -->
+    <div class="ex-section">
+      <div class="ex-sec-title">
+        <h3>مراحل تنفيذ مشروعك</h3>
+        <span>من الفكرة للتسليم</span>
+      </div>
+      <div class="timeline">
+        <div class="t-step"><div class="t-num">1</div><div><strong>المعاينة ورفع المقاسات</strong><span>زيارة الموقع وتحديد نوع الخامة والمقاسات واللون المناسب للمساحة.</span></div></div>
+        <div class="t-step"><div class="t-num">2</div><div><strong>المقايسة وعرض السعر</strong><span>إعداد عرض سعر مفصل وشفاف شامل التوريد والنقل والتركيب.</span></div></div>
+        <div class="t-step"><div class="t-num">3</div><div><strong>القص والتصنيع والتركيب</strong><span>تشطيب عالي الدقة للسلالم والمطابخ والمداخل واللاندسكيب.</span></div></div>
+        <div class="t-step"><div class="t-num">4</div><div><strong>التسليم النهائي والمتابعة</strong><span>مراجعة الجودة واللمعة والتأكيد على رضا العميل الكامل.</span></div></div>
+      </div>
+    </div>
+
+    <!-- 9. Ads -->
+    <div class="ex-section">
+      <div class="ex-sec-title">
+        <h3>العروض والخدمات</h3>
+        <span>أحدث ما نقدمه</span>
+      </div>
+      <div id="homeAds"></div>
+    </div>
+
+    <!-- 10. Final Executive CTA -->
+    <div class="cta-strip">
+      <h3>جاهز تبدأ مشروعك؟</h3>
+      <p>تواصل مباشرة مع <strong style="color:#fff;">المعلم عبدالمنعم عبدالوهاب الشيخ</strong> لحجز معاينة أو طلب استشارة مجانية لمشروعك في أي محافظة بمصر.</p>
+      <div class="grid-2">
+        <a href="tel:01003510629" class="btn btn-gold">اتصال: 01003510629</a>
+        <a href="https://wa.me/201003510629" target="_blank" class="btn btn-wa">راسلنا واتساب</a>
+      </div>
+      <p class="sub" style="margin-top:12px; color:#94a3b8;">نطاق العمل: <span id="infoAddress">جميع محافظات مصر</span></p>
     </div>
   </section>
 
